@@ -34,3 +34,5 @@ blockquote{background:#020617;border-left:4px solid #a3e635;padding:16px;border-
 .tier .buy{width:100%;text-align:center;box-sizing:border-box}
 
 .faq{max-width:680px;margin:28px auto;text-align:left}.faq p{color:#94a3b8}.faq b{color:#e2e8f0}
+
+.shot{width:100%;border-radius:12px;border:1px solid #e5e7eb}.audit{list-style:none;padding:0;line-height:1.7}

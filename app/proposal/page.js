@@ -25,6 +25,8 @@ export default function ProposalPage() {
           <div><h2>{b.name || b.domain}</h2><p>{b.domain}{b.industries?.[0] ? ` · ${b.industries[0].industry}` : ""}</p></div>
           {b.colors?.palette?.length > 0 && <div className="swatches">{b.colors.palette.slice(0, 5).map((c, i) => <span key={i} style={{ background: c.hex }} title={c.hex} />)}</div>}
         </div>
+        {data.screenshot && <><h3>Their homepage today</h3><img className="shot" src={data.screenshot} alt="Prospect homepage screenshot" /></>}
+        {data.audit && <><h3>Homepage audit: {data.audit.score}/100</h3><ul className="audit">{data.audit.checks.map((c,i)=>(<li key={i}>{c.pass?"✅":"❌"} <b>{c.label}</b> — {c.detail}</li>))}</ul></>}
         {data.offer && <><h3>What you offer today</h3><p>{data.offer}</p></>}
         {data.proposal?.currentHeadline && <><h3>Current headline</h3><blockquote>{data.proposal.currentHeadline}</blockquote></>}
         <h3>3 improvements we recommend</h3>

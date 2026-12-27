@@ -6,3 +6,5 @@ test("sample labelled",()=>{const s=sampleTeardown("acme.com");assert.equal(s.mo
 import {proposal,improvements,currentHeadline} from "../lib/teardown.mjs";
 test("proposal 3 improvements + copy",()=>{const p=proposal({name:"Acme",domain:"acme.com",industries:[{industry:"Dental"}]},["No pricing page found — x"],"# Welcome\nbody");assert.equal(p.improvements.length,3);assert.match(p.suggested.headline,/Acme/);assert.equal(p.currentHeadline,"Welcome");});
 test("improvements pad to 3",()=>{assert.equal(improvements([]).length,3);});
+import {auditHtml,auditGaps} from "../lib/teardown.mjs";
+test("auditHtml real checks",()=>{const a=auditHtml("<title>Acme Dental Clinic Mumbai</title><meta name='viewport' content='width=device-width'><h1>Hi</h1><img src=x>",800,50000);assert.ok(a.score>0&&a.score<100);assert.ok(auditGaps(a).length>=2);});

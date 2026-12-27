@@ -2,7 +2,7 @@
 Event: Hackmas 2026 (Context.dev), ends 20 Jan 2027 23:30 IST. Registered X @AnuragKuma47439 before build. Prize by verified profit only; no self-purchase/test/arranged sales.
 
 ## Product
-PitchPack — https://pitch.pintukr.in — paste prospect domain, get branded white-label redesign proposal (logo/colors, 3 evidence-backed improvements, suggested headline/CTA, shareable page/PDF, cold-email opener). Built brand-new for Hackmas using Context.dev brand + scrape APIs (mandatory sponsor use). Payments: Dodo Payments (cards+UPI), products Starter $9 / Core $39. Webhook https://pitch.pintukr.in/api/dodo/webhook signature-verified.
+PitchPack — https://getpitchpack.xyz — paste prospect domain, get branded white-label redesign proposal (logo/colors, 3 evidence-backed improvements, suggested headline/CTA, shareable page/PDF, cold-email opener). Built brand-new for Hackmas using Context.dev brand + scrape APIs (mandatory sponsor use). Payments: Dodo Payments (cards+UPI), products Starter $9 / Core $39. Webhook https://getpitchpack.xyz/api/dodo/webhook signature-verified.
 
 ## TrustMRR checklist (after first real sale)
 - [ ] Create TrustMRR listing for PitchPack, connect Dodo Payments revenue source

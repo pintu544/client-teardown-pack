@@ -4,10 +4,11 @@
 3,"Build teardown app (brand+scrape, sample fallback)",Done,Muse,27 Dec,client-teardown-pack.vercel.app,Tests 3/3
 4,Deploy personal Vercel,Done,Muse,27 Dec,8709793486jio-5691,Not company
 5,Repo + description/homepage/topics,Done,Muse,27 Dec,github.com/pintu544/client-teardown-pack,7 topics verified
-6,Claim Context.dev $40 credits + add CONTEXT_DEV_API_KEY to Doppler muse/dev,Pending,Pintu,ASAP,hackmas.dev signed in with X,REQUIRED: live data off until key; sample mode labelled
-7,Set CONTEXT_DEV_API_KEY on Vercel + redeploy + verify live teardown,Pending,Muse,After key,,
-8,Dodo/Polar checkout account + $29 product link,Pending,Pintu,Before outreach,,No fake checkout; email-to-buy meanwhile
+6,Claim Context.dev $40 credits + add CONTEXT_DEV_API_KEY to Doppler muse/dev,Done,Pintu,ASAP,"CONTEXT_DEV_API_KEY present in Doppler muse/dev (name verified, value not printed)",Claimed by Pintu 27 Dec
+7,Set CONTEXT_DEV_API_KEY on Vercel + redeploy + verify live teardown,Done,Muse,After key,Vercel env set + prod redeploy; health contextKey:true; POST stripe.com mode:live real Stripe brand/colors/socials,Sample mode off; screenshot screenshots/live-mobile.png
+8,Dodo/Polar checkout account + $39 Core product link (also $9 Starter),Pending,Pintu,Before outreach,,No fake checkout; email-to-buy meanwhile
 9,Set NEXT_PUBLIC_CHECKOUT_URL + redeploy,Pending,Muse,After checkout,,
 10,TrustMRR publish link,Pending,Pintu,After first sale,,
 11,Outreach 30 agencies/day with free sample,Pending,Pintu,After live data,Kill: no sale 48h outreach,Needs go
 12,Submit profit report,Pending,Pintu+Muse,20 Jan 2027 23:30 IST,,Real sales only
+13,"Pivot to Website Pitch Pack $39 (all-7-AI): proposal page/PDF, $9/$39/$69 tiers, rebrand PitchPack",Done,Muse,27 Dec,client-teardown-pack.vercel.app,Mean 76.3 vs 69.3; repo/Vercel URL kept to avoid breaking links

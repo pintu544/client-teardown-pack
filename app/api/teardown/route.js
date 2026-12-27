@@ -1,4 +1,4 @@
-import {cleanDomain,trustGaps,opener,sampleTeardown} from "../../../lib/teardown.mjs";
+import {cleanDomain,trustGaps,opener,sampleTeardown,proposal} from "../../../lib/teardown.mjs";
 export const runtime="nodejs";
 const hits=new Map();
 export async function POST(req){
@@ -19,6 +19,6 @@ export async function POST(req){
     const b=await bRes.json(); const brand=b.brand||b;
     let md=""; if(sRes.ok){const s=await sRes.json(); md=s.markdown?.data||"";}
     const gaps=trustGaps(brand,md);
-    return Response.json({mode:"live",brand,gaps,opener:opener(brand,gaps),offer:brand.description||brand.slogan||null,excerpt:md.slice(0,600)});
+    return Response.json({mode:"live",brand,gaps,opener:opener(brand,gaps),offer:brand.description||brand.slogan||null,excerpt:md.slice(0,600),proposal:proposal(brand,gaps,md)});
   }catch(e){return Response.json({error:"Teardown failed — try again"},{status:502});}
 }

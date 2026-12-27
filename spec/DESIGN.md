@@ -1,2 +1,2 @@
 # DESIGN
-Audience apps: Linear/Stripe-clean SaaS, agency tools (Apollo, Instantly). Dark navy + lime accent, big type, audit card like a report, pricing card, trust row. Mobile-first, sample banner amber.
+Audience: designers/studios — proposal must look client-ready. Dark navy + lime, brand-color top border + palette swatches from prospect, audit-card layout, pricing tiers, print stylesheet (white, proposal only). Mobile-first.

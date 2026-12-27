@@ -1,14 +1,16 @@
 "use client";
 import { useState } from "react";
 const checkout = process.env.NEXT_PUBLIC_CHECKOUT_URL;
+const mail = (tier, price) => `mailto:pksharmagh4@gmail.com?subject=${encodeURIComponent(`Website Pitch Pack ${tier} $${price}`)}`;
 export default function Home() {
   const [domain, setDomain] = useState("");
+  const [studio, setStudio] = useState("");
   const [data, setData] = useState(null);
   const [err, setErr] = useState("");
   const [loading, setLoading] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState("");
   async function run(e) {
-    e.preventDefault(); setLoading(true); setErr(""); setData(null);
+    e.preventDefault(); setLoading(true); setErr(""); setData(null); setCopied("");
     try {
       const r = await fetch("/api/teardown", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ domain }) });
       const j = await r.json();
@@ -18,64 +20,91 @@ export default function Home() {
   }
   const b = data?.brand;
   const logo = b?.logo?.light?.url || b?.icon?.light?.url || b?.favicon?.url;
+  const primary = b?.colors?.primary || b?.colors?.palette?.[0]?.hex || "#a3e635";
+  function shareLink() {
+    const payload = { brand: b, gaps: data.gaps, offer: data.offer, proposal: data.proposal, mode: data.mode, studio };
+    return `${location.origin}/proposal#${btoa(unescape(encodeURIComponent(JSON.stringify(payload))))}`;
+  }
+  const tiers = [
+    { name: "Starter", price: 9, unit: "5 proposals", features: ["5 white-label proposal pages", "3 improvements + suggested copy each", "Print / PDF export"] },
+    { name: "Core", price: 39, unit: "20 proposals", hot: true, features: ["20 white-label proposal pages", "Cold-email opener upsell included", "Print / PDF export", "Your studio name on every proposal"] },
+    { name: "Agency", price: 69, unit: "coming soon", features: ["50+ proposals", "Team seats", "Priority support"] },
+  ];
   return (
     <main>
-      <nav><b>◧ TeardownPack</b><a href="#pricing">Pricing</a></nav>
+      <nav><b>◧ PitchPack</b><a href="#pricing">Pricing</a></nav>
       <section className="hero">
-        <p className="eyebrow">FOR FREELANCERS & AGENCIES</p>
-        <h1>Your cold pitch, armed with their own website.</h1>
-        <p className="sub">Paste a prospect domain. Get their brand, offer, trust gaps and a cold-email opener in seconds — the research that gets replies, without 20 minutes per prospect.</p>
+        <p className="eyebrow">FOR WEB DESIGNERS & SMALL STUDIOS</p>
+        <h1>Send prospects a redesign proposal, not a cold pitch.</h1>
+        <p className="sub">Paste a prospect domain. Get a branded one-page proposal — their logo & colors, 3 evidence-backed improvements, suggested headline & CTA — ready to share under your studio name.</p>
         <form onSubmit={run}>
           <input value={domain} onChange={e => setDomain(e.target.value)} placeholder="prospect.com" aria-label="Prospect domain" />
-          <button disabled={loading}>{loading ? "Tearing down…" : "Free teardown →"}</button>
+          <input value={studio} onChange={e => setStudio(e.target.value)} placeholder="Your studio name (optional)" aria-label="Your studio name" />
+          <button disabled={loading}>{loading ? "Building proposal…" : "Free sample proposal →"}</button>
         </form>
-        <p className="hint">1 free sample · No login · Powered by Context.dev</p>
+        <p className="hint">1 free watermarked sample · No login · Powered by Context.dev</p>
         {err && <p className="err">{err}</p>}
       </section>
-
       {data && (
-        <section className="card">
-          {data.mode === "sample" && <p className="sample">⚠ SAMPLE MODE — live Context.dev data activates once the API key is added. This is demo output, not real brand data.</p>}
+        <section className="card proposal" style={{ borderTop: `6px solid ${primary}` }}>
+          {data.mode === "sample" && <p className="sample">⚠ SAMPLE MODE — demo output, not real brand data.</p>}
+          <p className="eyebrow">{studio ? `PREPARED BY ${studio.toUpperCase()}` : "WEBSITE REDESIGN PROPOSAL"} · FREE SAMPLE</p>
           <div className="brandrow">
             {logo ? <img src={logo} alt="" /> : <span className="avatar">{(b.name || b.domain || "?")[0]}</span>}
             <div><h2>{b.name || b.domain}</h2><p>{b.domain}{b.industries?.[0] ? ` · ${b.industries[0].industry}` : ""}</p></div>
             {b.colors?.palette?.length > 0 && <div className="swatches">{b.colors.palette.slice(0, 5).map((c, i) => <span key={i} style={{ background: c.hex }} title={c.hex} />)}</div>}
           </div>
-          {data.offer && <><h3>Their offer</h3><p>{data.offer}</p></>}
-          <h3>Trust gaps to pitch</h3>
-          <ul>{data.gaps.map((g, i) => <li key={i}>{g}</li>)}</ul>
+          {data.offer && <><h3>What they offer today</h3><p>{data.offer}</p></>}
+          {data.proposal?.currentHeadline && <><h3>Current headline</h3><blockquote>{data.proposal.currentHeadline}</blockquote></>}
+          <h3>3 improvements we recommend</h3>
+          <ol className="imps">{data.proposal.improvements.map((im, i) => (
+            <li key={i}><b>{im.title}</b><p>{im.why}</p><p className="evidence">Evidence: {im.evidence}</p></li>))}
+          </ol>
+          <h3>Suggested new headline & CTA</h3>
+          <div className="suggested" style={{ borderColor: primary }}>
+            <p className="suggested-h">{data.proposal.suggested.headline}</p>
+            <p>{data.proposal.suggested.sub}</p>
+            <span className="cta-chip" style={{ background: primary }}>{data.proposal.suggested.cta}</span>
+          </div>
           {(b.links?.pricing || Object.keys(b.socials || {}).length > 0) && <>
-            <h3>Signals</h3><p className="links">
+            <h3>Signals checked</h3><p className="links">
               {b.links?.pricing && <a href={b.links.pricing} target="_blank">Pricing page ↗</a>}
               {Object.entries(b.socials || {}).map(([k, v]) => <a key={k} href={v} target="_blank">{k} ↗</a>)}
             </p></>}
-          <h3>Cold-email opener</h3>
+          <div className="actions">
+            <button onClick={() => { navigator.clipboard.writeText(shareLink()); setCopied("link"); }}>{copied === "link" ? "Share link copied ✓" : "Copy shareable proposal link"}</button>
+            <a className="buy ghostbtn" href={shareLink()} target="_blank">Open proposal page ↗</a>
+            <button className="ghost" onClick={() => window.print()}>Print / PDF</button>
+          </div>
+          <h3>Upsell: cold-email opener</h3>
           <blockquote>{data.opener}</blockquote>
-          <button className="ghost" onClick={() => { navigator.clipboard.writeText(data.opener); setCopied(true); }}>{copied ? "Copied ✓" : "Copy opener"}</button>
+          <button className="ghost" onClick={() => { navigator.clipboard.writeText(data.opener); setCopied("opener"); }}>{copied === "opener" ? "Copied ✓" : "Copy opener"}</button>
         </section>
       )}
-
       <section className="grid">
-        <div><h3>1 · Paste domains</h3><p>Your prospect list, one domain at a time or 50 in the pack.</p></div>
-        <div><h3>2 · Get the teardown</h3><p>Brand, offer, pricing & social signals, trust gaps — from live web data.</p></div>
-        <div><h3>3 · Send with proof</h3><p>Opener references their real site. Specific beats generic, every time.</p></div>
+        <div><h3>1 · Paste a prospect</h3><p>Any local business or company domain you want as a client.</p></div>
+        <div><h3>2 · Get the proposal</h3><p>Their brand, 3 fixes with evidence, new headline & CTA — in seconds.</p></div>
+        <div><h3>3 · Send under your name</h3><p>Shareable white-label page or PDF. Specific beats generic, every time.</p></div>
       </section>
-
-      <section id="pricing" className="card pricing">
-        <p className="eyebrow">ONE PACK, NO SUBSCRIPTION</p>
-        <h2>$29 <span>/ 50 prospects</span></h2>
-        <ul>
-          <li>50 full teardowns with openers</li>
-          <li>Trust-gap audit per prospect</li>
-          <li>Copy-ready cold-email lines</li>
-          <li>Delivered as a shareable pack</li>
-        </ul>
-        {checkout
-          ? <a className="buy" href={checkout}>Get the pack — $29</a>
-          : <a className="buy" href="mailto:pksharmagh4@gmail.com?subject=Client%20Teardown%20Pack%20%2429">Get the pack — $29 (email to buy)</a>}
-        <p className="hint">Checkout opens shortly. Email us and we will send your pack manually today.</p>
+      <section id="pricing">
+        <p className="eyebrow center">ONE PACK, NO SUBSCRIPTION</p>
+        <div className="tiers">
+          {tiers.map(t => (
+            <div key={t.name} className={`card tier ${t.hot ? "hot" : ""}`}>
+              {t.hot && <p className="eyebrow">MOST POPULAR</p>}
+              <h3 className="tiername">{t.name}</h3>
+              <h2>${t.price} <span>/ {t.unit}</span></h2>
+              <ul>{t.features.map(f => <li key={f}>{f}</li>)}</ul>
+              {t.name === "Agency"
+                ? <a className="buy ghostbtn" href={mail(t.name, t.price)}>Join waitlist</a>
+                : checkout && t.hot
+                  ? <a className="buy" href={checkout}>Get {t.name} — ${t.price}</a>
+                  : <a className="buy" href={mail(t.name, t.price)}>Get {t.name} — ${t.price} (email to buy)</a>}
+            </div>))}
+        </div>
+        <p className="hint center">Checkout opens shortly. Email us and we will activate your pack manually today.</p>
       </section>
-      <footer>Built for Hackmas 2026 · Brand & web data by Context.dev · Sample output is labelled sample until live data is on.</footer>
+      <footer>Built for Hackmas 2026 · Brand & web data by Context.dev · Free sample is watermarked; paid packs are white-label.</footer>
     </main>
   );
 }

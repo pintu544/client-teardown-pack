@@ -1,0 +1,1 @@
+export default function Success(){return(<main><section className="hero"><p className="eyebrow">PITCHPACK</p><h1>Thanks — payment confirming.</h1><p className="sub">We confirm via secure webhook, then activate your pack by email today. Questions: pksharmagh4@gmail.com</p><p><a className="buy" href="/">Back to PitchPack</a></p></section></main>);}

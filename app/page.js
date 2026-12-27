@@ -1,6 +1,5 @@
 "use client";
 import { useState } from "react";
-const checkout = process.env.NEXT_PUBLIC_CHECKOUT_URL;
 const mail = (tier, price) => `mailto:pksharmagh4@gmail.com?subject=${encodeURIComponent(`Website Pitch Pack ${tier} $${price}`)}`;
 export default function Home() {
   const [domain, setDomain] = useState("");
@@ -9,6 +8,17 @@ export default function Home() {
   const [err, setErr] = useState("");
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState("");
+  const [buying, setBuying] = useState("");
+  async function buy(plan) {
+    setBuying(plan); setErr("");
+    try {
+      const r = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ plan }) });
+      const j = await r.json();
+      if (r.ok && j.checkoutUrl) { location.href = j.checkoutUrl; return; }
+      setErr(j.error || "Checkout failed — email pksharmagh4@gmail.com to buy.");
+    } catch { setErr("Network error — email pksharmagh4@gmail.com to buy."); }
+    setBuying("");
+  }
   async function run(e) {
     e.preventDefault(); setLoading(true); setErr(""); setData(null); setCopied("");
     try {
@@ -26,8 +36,8 @@ export default function Home() {
     return `${location.origin}/proposal#${btoa(unescape(encodeURIComponent(JSON.stringify(payload))))}`;
   }
   const tiers = [
-    { name: "Starter", price: 9, unit: "5 proposals", features: ["5 white-label proposal pages", "3 improvements + suggested copy each", "Print / PDF export"] },
-    { name: "Core", price: 39, unit: "20 proposals", hot: true, features: ["20 white-label proposal pages", "Cold-email opener upsell included", "Print / PDF export", "Your studio name on every proposal"] },
+    { name: "Starter", plan: "starter", price: 9, unit: "5 proposals", features: ["5 white-label proposal pages", "3 improvements + suggested copy each", "Print / PDF export"] },
+    { name: "Core", plan: "core", price: 39, unit: "20 proposals", hot: true, features: ["20 white-label proposal pages", "Cold-email opener upsell included", "Print / PDF export", "Your studio name on every proposal"] },
     { name: "Agency", price: 69, unit: "coming soon", features: ["50+ proposals", "Team seats", "Priority support"] },
   ];
   return (
@@ -97,12 +107,10 @@ export default function Home() {
               <ul>{t.features.map(f => <li key={f}>{f}</li>)}</ul>
               {t.name === "Agency"
                 ? <a className="buy ghostbtn" href={mail(t.name, t.price)}>Join waitlist</a>
-                : checkout && t.hot
-                  ? <a className="buy" href={checkout}>Get {t.name} — ${t.price}</a>
-                  : <a className="buy" href={mail(t.name, t.price)}>Get {t.name} — ${t.price} (email to buy)</a>}
+                : <button className="buy" disabled={buying === t.plan} onClick={() => buy(t.plan)}>{buying === t.plan ? "Opening secure checkout…" : `Get ${t.name} — $${t.price}`}</button>}
             </div>))}
         </div>
-        <p className="hint center">Checkout opens shortly. Email us and we will activate your pack manually today.</p>
+        <p className="hint center">Secure checkout by Dodo Payments (cards + UPI). Activation by email after payment confirms.</p>
       </section>
       <footer>Built for Hackmas 2026 · Brand & web data by Context.dev · Free sample is watermarked; paid packs are white-label.</footer>
     </main>

@@ -1,1 +1,1 @@
-export async function GET(){return Response.json({ok:true,contextKey:Boolean(process.env.CONTEXT_DEV_API_KEY),checkout:Boolean(process.env.NEXT_PUBLIC_CHECKOUT_URL)});}
+export async function GET(){return Response.json({ok:true,contextKey:Boolean(process.env.CONTEXT_DEV_API_KEY),checkout:Boolean(process.env.DODO_PAYMENTS_API_KEY),webhook:Boolean(process.env.DODO_PAYMENTS_WEBHOOK_KEY)});}

@@ -1,3 +1,4 @@
 import "./globals.css";
-export const metadata={title:"PitchPack — Website Pitch Pack for designers & studios",description:"Paste a prospect domain, get a branded one-page redesign proposal to send under your studio name. Free sample, $9 starter, $39 core."};
+export const metadata={title:"PitchPack — Cold DM? Lead with a fix.",description:"Paste a prospect domain, get a branded redesign proposal with screenshot, audit score and 3 evidence-backed fixes. Free sample, no login. $9 starter, $39 core.",openGraph:{title:"PitchPack — Cold DM? Lead with a fix.",description:"Branded redesign proposal for any prospect domain, under your studio name. Free sample.",url:"https://getpitchpack.xyz",type:"website"},twitter:{card:"summary_large_image",title:"PitchPack — Cold DM? Lead with a fix.",description:"Free sample redesign proposal for any prospect domain."}};
+export const viewport={width:"device-width",initialScale:1,themeColor:"#0b1120"};
 export default function RootLayout({children}){return <html lang="en"><body>{children}</body></html>;}

@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 const mail = (tier, price) => `mailto:pksharmagh4@gmail.com?subject=${encodeURIComponent(`Website Pitch Pack ${tier} $${price}`)}`;
 export default function Home() {
   const [domain, setDomain] = useState("");
@@ -9,6 +9,8 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState("");
   const [buying, setBuying] = useState("");
+  const [step, setStep] = useState(0);
+  const resultRef = useRef(null);
   async function buy(plan) {
     setBuying(plan); setErr("");
     try {
@@ -19,14 +21,16 @@ export default function Home() {
     } catch { setErr("Network error — email pksharmagh4@gmail.com to buy."); }
     setBuying("");
   }
-  async function run(e) {
-    e.preventDefault(); setLoading(true); setErr(""); setData(null); setCopied("");
+  async function run(e, demoDomain) {
+    e?.preventDefault(); const d = demoDomain || domain; if (!d.trim()) { setErr("Type a prospect domain first — or tap a demo below."); return; }
+    setDomain(d); setLoading(true); setErr(""); setData(null); setCopied(""); setStep(1);
+    const timers = [setTimeout(() => setStep(2), 2500), setTimeout(() => setStep(3), 6000)];
     try {
-      const r = await fetch("/api/teardown", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ domain }) });
+      const r = await fetch("/api/teardown", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ domain: d }) });
       const j = await r.json();
-      if (!r.ok) setErr(j.error || "Failed"); else setData(j);
+      if (!r.ok) setErr(j.error || "Failed"); else { setData(j); setTimeout(() => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 80); }
     } catch { setErr("Network error — try again"); }
-    setLoading(false);
+    timers.forEach(clearTimeout); setLoading(false); setStep(0);
   }
   const b = data?.brand;
   const logo = b?.logo?.light?.url || b?.icon?.light?.url || b?.favicon?.url;
@@ -41,30 +45,33 @@ export default function Home() {
     { name: "Agency", price: 69, unit: "coming soon", features: ["50+ proposals", "Team seats", "Priority support"] },
   ];
   return (
-    <main>
+    <main id="top">
       <nav><b>◧ PitchPack</b><a href="#pricing">Pricing</a></nav>
       <section className="hero">
-        <p className="eyebrow">FOR WEB DESIGNERS & SMALL STUDIOS</p>
-        <h1>Send prospects a redesign proposal, not a cold pitch.</h1>
-        <p className="sub">Paste a prospect domain. Get a branded one-page proposal — their logo & colors, 3 evidence-backed improvements, suggested headline & CTA — ready to share under your studio name.</p>
+        <p className="eyebrow">FOR WEB DESIGNERS & SMALL STUDIOS · FREE SAMPLE</p>
+        <h1>Cold DM? Lead with a fix.</h1>
+        <p className="sub">Paste a prospect domain → get a branded redesign proposal in seconds: their logo & colors, homepage screenshot, audit score, 3 evidence-backed fixes, new headline & CTA. Send it under your studio name.</p>
         <form onSubmit={run}>
           <input value={domain} onChange={e => setDomain(e.target.value)} placeholder="prospect.com" aria-label="Prospect domain" />
           <input value={studio} onChange={e => setStudio(e.target.value)} placeholder="Your studio name (optional)" aria-label="Your studio name" />
           <button disabled={loading}>{loading ? "Building proposal…" : "Free sample proposal →"}</button>
         </form>
-        <p className="hint">1 free watermarked sample · No login · Powered by Context.dev + Firecrawl screenshot + live homepage audit</p>
+        <p className="hint">✓ 1 free sample &nbsp;·&nbsp; ✓ No login, no card &nbsp;·&nbsp; ✓ Shareable link + PDF</p>
+        <div className="demochips"><span>No prospect handy? Try a live demo:</span>{["sleepyowl.co","thewholetruthfoods.com","nicobar.com"].map(d=>(<button key={d} type="button" className="chip" disabled={loading} onClick={(e)=>run(e,d)}>{d}</button>))}</div>
+        {loading && <div className="progress" role="status"><span className={step>=1?"on":""}>1 Brand</span><span className={step>=2?"on":""}>2 Screenshot + audit</span><span className={step>=3?"on":""}>3 Proposal</span></div>}
+        <div className="herovisual" aria-hidden="true"><div className="mock"><div className="mockbar"><i/><i/><i/></div><p className="eyebrow">REDESIGN PROPOSAL · YOUR STUDIO</p><h3 className="mockh">Their brand. Your name on it.</h3><p>Audit <b>63/100</b> · 25 images missing alt text · 2 H1s</p><div className="mockfix">Fix 1 — One clear headline + CTA above the fold</div><div className="mockfix">Fix 2 — Compress 910 KB homepage, load faster</div><span className="cta-chip">Book a free redesign call</span></div></div>
         {err && <p className="err">{err}</p>}
       </section>
       {data && (
-        <section className="card proposal" style={{ borderTop: `6px solid ${primary}` }}>
+        <section ref={resultRef} className="card proposal" style={{ borderTop: `6px solid ${primary}` }}>
           {data.mode === "sample" && <p className="sample">⚠ SAMPLE MODE — demo output, not real brand data.</p>}
           <p className="eyebrow">{studio ? `PREPARED BY ${studio.toUpperCase()}` : "WEBSITE REDESIGN PROPOSAL"} · FREE SAMPLE</p>
           <div className="brandrow">
-            {logo ? <img src={logo} alt="" /> : <span className="avatar">{(b.name || b.domain || "?")[0]}</span>}
+            {logo ? <img src={logo} alt="" width="56" height="56" loading="lazy" /> : <span className="avatar">{(b.name || b.domain || "?")[0]}</span>}
             <div><h2>{b.name || b.domain}</h2><p>{b.domain}{b.industries?.[0] ? ` · ${b.industries[0].industry}` : ""}</p></div>
             {b.colors?.palette?.length > 0 && <div className="swatches">{b.colors.palette.slice(0, 5).map((c, i) => <span key={i} style={{ background: c.hex }} title={c.hex} />)}</div>}
           </div>
-          {data.screenshot && <><h3>Their homepage today</h3><img className="shot" src={data.screenshot} alt="Prospect homepage screenshot" /></>}
+          {data.screenshot && <><h3>Their homepage today</h3><img className="shot" src={data.screenshot} alt="Prospect homepage screenshot" width="1200" height="800" loading="lazy" /></>}
           {data.audit && <><h3>Homepage audit: {data.audit.score}/100</h3><ul className="audit">{data.audit.checks.map((c,i)=>(<li key={i}>{c.pass?"✅":"❌"} <b>{c.label}</b> — {c.detail}</li>))}</ul></>}
           {data.offer && <><h3>What they offer today</h3><p>{data.offer}</p></>}
           {data.proposal?.currentHeadline && <><h3>Current headline</h3><blockquote>{data.proposal.currentHeadline}</blockquote></>}
@@ -121,7 +128,7 @@ export default function Home() {
           <p><b>How do paid packs activate?</b> By email after Dodo confirms payment. If checkout shows activating, email pksharmagh4@gmail.com and we will reserve your pack.</p>
         </div>
       </section>
-      <footer>Built for Hackmas 2026 · Brand & web data by Context.dev · Free sample is watermarked; paid packs are white-label.</footer>
+      <a className="stickycta" href="#top" onClick={(e)=>{e.preventDefault();window.scrollTo({top:0,behavior:"smooth"});}}>Free sample proposal →</a><footer>Built for Hackmas 2026 · Brand & web data by Context.dev · Free sample is watermarked; paid packs are white-label.</footer>
     </main>
   );
 }

@@ -13,4 +13,6 @@
 12,Submit profit report,Pending,Pintu+Muse,20 Jan 2027 23:30 IST,,Real sales only
 13,"Pivot to Website Pitch Pack $39 (all-7-AI): proposal page/PDF, $9/$39/$69 tiers, rebrand PitchPack",Done,Muse,27 Dec,client-teardown-pack.vercel.app,Mean 76.3 vs 69.3; repo/Vercel URL kept to avoid breaking links
 14,Dodo live payments activation (KYC/approval),Pending,Pintu,ASAP,,Then retest checkout session; no self-purchase
-15,Connect getpitchpack.xyz domain (Vercel + Cloudflare DNS-only),Pending,Muse,27 Dec,Domain+www added to Vercel; Cloudflare A/CNAME DNS-only,Add getpitchpack.xyz in Dodo website approval + update webhook to https://getpitchpack.xyz/api/dodo/webhook
+15,Connect getpitchpack.xyz domain (Vercel + Cloudflare DNS-only),Pending,Muse,27 Dec,Vercel domain+www added; Cloudflare DNS-only; Dodo domain added under review + webhook updated to getpitchpack.xyz,DNS propagation pending 27 Dec; pitch.pintukr.in live meanwhile
+16,"Attention/retention + performance pass (hero hook, demo chips, mock proposal, sticky CTA, vitals)",Done,Muse,27 Dec,"Live pitch.pintukr.in; FCP ~1.1-1.5s via proxy, CLS 0, First Load JS 106kB, tests 6/6; screenshots attention-mobile/desktop.png",PageSpeed API quota 429; measured via Playwright navigation timing
+17,Post short X/Threads/YouTube + outreach start,Pending,Pintu,After Dodo approval,Short draft ready,Needs Pintu go

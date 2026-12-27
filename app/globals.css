@@ -1,0 +1,25 @@
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:#0b1120;color:#e2e8f0}
+main{max-width:880px;margin:0 auto;padding:20px}
+nav{display:flex;justify-content:space-between;padding:14px 0}nav a{color:#a3e635}
+.hero{padding:56px 0 32px;text-align:center}
+.eyebrow{color:#a3e635;letter-spacing:.18em;font-size:12px;font-weight:700}
+h1{font-size:clamp(34px,6vw,58px);line-height:1.05;margin:14px 0}
+.sub{color:#94a3b8;font-size:18px;max-width:640px;margin:0 auto 26px}
+form{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+input{padding:15px 18px;border-radius:12px;border:1px solid #334155;background:#0f172a;color:#fff;font-size:17px;min-width:min(340px,90vw)}
+button,.buy{background:#a3e635;color:#0b1120;border:0;padding:15px 22px;border-radius:12px;font-weight:800;font-size:16px;cursor:pointer;text-decoration:none;display:inline-block}
+button:disabled{opacity:.6}.ghost{background:#1e293b;color:#e2e8f0}
+.hint{color:#64748b;font-size:14px}.err{color:#f87171}
+.card{background:#0f172a;border:1px solid #1e293b;border-radius:18px;padding:26px;margin:26px 0}
+.sample{background:#451a03;color:#fbbf24;padding:12px;border-radius:10px;font-weight:600}
+.brandrow{display:flex;gap:16px;align-items:center}.brandrow img{width:56px;height:56px;object-fit:contain;background:#fff;border-radius:12px;padding:6px}
+.avatar{width:56px;height:56px;border-radius:12px;background:#a3e635;color:#0b1120;display:grid;place-items:center;font-size:26px;font-weight:900}
+.brandrow h2{margin:0}.brandrow p{margin:2px 0;color:#94a3b8}
+.swatches{margin-left:auto;display:flex;gap:6px}.swatches span{width:26px;height:26px;border-radius:8px;border:1px solid #334155}
+h3{color:#a3e635;margin:22px 0 8px}li{margin:7px 0;color:#cbd5e1}
+blockquote{background:#020617;border-left:4px solid #a3e635;padding:16px;border-radius:0 12px 12px 0;color:#e2e8f0}
+.links a{color:#7dd3fc;margin-right:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin:26px 0}
+.grid div{background:#0f172a;border:1px solid #1e293b;border-radius:16px;padding:20px}.grid p{color:#94a3b8}
+.pricing{text-align:center}.pricing h2{font-size:52px;margin:8px}.pricing h2 span{font-size:18px;color:#94a3b8}
+.pricing ul{list-style:none;padding:0}footer{color:#475569;text-align:center;padding:30px 0;font-size:14px}

@@ -27,7 +27,7 @@ export default function ProposalPage() {
         </div>
         {data.screenshot && <><h3>Their homepage today</h3><img className="shot" src={data.screenshot} alt="Prospect homepage screenshot" /></>}
         {data.audit && <><h3>Homepage audit: {data.audit.score}/100</h3><ul className="audit">{data.audit.checks.map((c,i)=>(<li key={i}>{c.pass?"✅":"❌"} <b>{c.label}</b> — {c.detail}</li>))}</ul></>}
-        {data.offer && <><h3>What you offer today</h3><p>{data.offer}</p></>}
+        {data.research?.traffic && <><h3>Your traffic today</h3><p>~{Number(data.research.traffic.monthlyVisits||0).toLocaleString()} visits/mo · Global rank #{data.research.traffic.globalRank} · Top country {data.research.traffic.topCountry}{data.research.traffic.topKeywords?.length?` · Top keywords: ${data.research.traffic.topKeywords.join(", ")}`:""}</p></>}{data.research?.news?.length>0 && <><h3>Recent news</h3><ul>{data.research.news.map((n,i)=>(<li key={i}><a href={n.url} target="_blank">{n.title}</a> — {n.source}</li>))}</ul></>}{data.offer && <><h3>What you offer today</h3><p>{data.offer}</p></>}
         {data.proposal?.currentHeadline && <><h3>Current headline</h3><blockquote>{data.proposal.currentHeadline}</blockquote></>}
         <h3>3 improvements we recommend</h3>
         <ol className="imps">{(data.proposal?.improvements || []).map((im, i) => (
@@ -40,7 +40,7 @@ export default function ProposalPage() {
             <p>{data.proposal.suggested.sub}</p>
             <span className="cta-chip" style={{ background: primary }}>{data.proposal.suggested.cta}</span>
           </div></>}
-        <p className="hint">Proposal generated with PitchPack · Brand data by Context.dev</p>
+        <p className="hint">Proposal generated with PitchPack · Brand data by Context.dev · Research by Mindcase</p>
       </section>
       <div className="actions no-print">
         <button onClick={() => window.print()}>Print / Save PDF</button>

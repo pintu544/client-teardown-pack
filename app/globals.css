@@ -53,3 +53,7 @@ blockquote{background:#020617;border-left:4px solid #a3e635;padding:16px;border-
 @media print{.stickycta,.demochips,.progress,.herovisual{display:none!important}}
 
 .mock .cta-chip{background:#a3e635}
+
+.was{color:#64748b;font-size:26px;text-decoration:line-through 3px #f87171}.launch{color:#a3e635;font-weight:800;margin:2px 0 8px}
+
+.countdown{color:#fbbf24;font-weight:800}

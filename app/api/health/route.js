@@ -1,1 +1,1 @@
-export async function GET(){return Response.json({ok:true,contextKey:Boolean(process.env.CONTEXT_DEV_API_KEY),checkout:Boolean(process.env.DODO_PAYMENTS_API_KEY),webhook:Boolean(process.env.DODO_PAYMENTS_WEBHOOK_KEY)});}
+export async function GET(){return Response.json({ok:true,contextKey:Boolean(process.env.CONTEXT_DEV_API_KEY),checkout:Boolean(process.env.DODO_PAYMENTS_API_KEY),webhook:Boolean(process.env.DODO_PAYMENTS_WEBHOOK_KEY),mindcase:Boolean(process.env.MINDCASE_API_KEY||process.env.MINDCASE_CO_API_KEY)});}

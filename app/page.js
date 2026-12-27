@@ -1,5 +1,8 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+const LAUNCH_END = new Date("2027-01-03T23:59:00+05:30").getTime();
+function useCountdown(){const [left,setLeft]=useState(null);useEffect(()=>{const tick=()=>setLeft(Math.max(0,LAUNCH_END-Date.now()));tick();const id=setInterval(tick,1000);return()=>clearInterval(id)},[]);if(left===null)return "";const d=Math.floor(left/86400000),h=Math.floor(left/3600000)%24,m=Math.floor(left/60000)%60,sec=Math.floor(left/1000)%60;return left===0?"Launch price ended":`${d}d ${h}h ${m}m ${sec}s left`;}
+function Countdown(){const t=useCountdown();return <span className="countdown">⏳ Launch price ends in {t} — price increases after 3 Jan 2027, 11:59 PM IST</span>}
 const mail = (tier, price) => `mailto:pksharmagh4@gmail.com?subject=${encodeURIComponent(`Website Pitch Pack ${tier} $${price}`)}`;
 export default function Home() {
   const [domain, setDomain] = useState("");
@@ -36,12 +39,12 @@ export default function Home() {
   const logo = b?.logo?.light?.url || b?.icon?.light?.url || b?.favicon?.url;
   const primary = b?.colors?.primary || b?.colors?.palette?.[0]?.hex || "#a3e635";
   function shareLink() {
-    const payload = { brand: b, gaps: data.gaps, offer: data.offer, proposal: data.proposal, mode: data.mode, studio, audit: data.audit, screenshot: data.screenshot };
+    const payload = { brand: b, gaps: data.gaps, offer: data.offer, proposal: data.proposal, mode: data.mode, studio, audit: data.audit, screenshot: data.screenshot, research: data.research };
     return `${location.origin}/proposal#${btoa(unescape(encodeURIComponent(JSON.stringify(payload))))}`;
   }
   const tiers = [
-    { name: "Starter", plan: "starter", price: 9, unit: "5 proposals · $1.80 each", features: ["5 white-label proposal pages", "3 improvements + suggested copy each", "Print / PDF export"] },
-    { name: "Core", plan: "core", price: 39, unit: "25 proposals · $1.56 each", hot: true, features: ["25 white-label proposal pages", "Cold-email opener templates included", "Print / PDF export", "Your studio name on every proposal"] },
+    { name: "Starter", plan: "starter", price: 3, was: 9, unit: "5 proposals · $0.60 each", features: ["5 white-label proposal pages", "3 improvements + suggested copy each", "Print / PDF export"] },
+    { name: "Core", plan: "core", price: 9, was: 39, unit: "25 proposals · $0.36 each", hot: true, features: ["25 white-label proposal pages", "Cold-email opener templates included", "Print / PDF export", "Your studio name on every proposal"] },
     { name: "Agency", price: 69, unit: "coming soon", features: ["50+ proposals", "Team seats", "Priority support"] },
   ];
   return (
@@ -56,7 +59,7 @@ export default function Home() {
           <input value={studio} onChange={e => setStudio(e.target.value)} placeholder="Your studio name (optional)" aria-label="Your studio name" />
           <button disabled={loading}>{loading ? "Building proposal…" : "Free sample proposal →"}</button>
         </form>
-        <p className="hint">✓ 1 free sample &nbsp;·&nbsp; ✓ No login, no card &nbsp;·&nbsp; ✓ Shareable link + PDF</p>
+        <p className="hint"><Countdown/></p><p className="hint">✓ 1 free sample &nbsp;·&nbsp; ✓ No login, no card &nbsp;·&nbsp; ✓ Shareable link + PDF</p>
         <div className="demochips"><span>No prospect handy? Try a live demo:</span>{["sleepyowl.co","thewholetruthfoods.com","nicobar.com"].map(d=>(<button key={d} type="button" className="chip" disabled={loading} onClick={(e)=>run(e,d)}>{d}</button>))}</div>
         {loading && <div className="progress" role="status"><span className={step>=1?"on":""}>1 Brand</span><span className={step>=2?"on":""}>2 Screenshot + audit</span><span className={step>=3?"on":""}>3 Proposal</span></div>}
         <div className="herovisual" aria-hidden="true"><div className="mock"><div className="mockbar"><i/><i/><i/></div><p className="eyebrow">REDESIGN PROPOSAL · YOUR STUDIO</p><h3 className="mockh">Their brand. Your name on it.</h3><p>Audit <b>63/100</b> · 25 images missing alt text · 2 H1s</p><div className="mockfix">Fix 1 — One clear headline + CTA above the fold</div><div className="mockfix">Fix 2 — Compress 910 KB homepage, load faster</div><span className="cta-chip">Book a free redesign call</span></div></div>
@@ -73,7 +76,7 @@ export default function Home() {
           </div>
           {data.screenshot && <><h3>Their homepage today</h3><img className="shot" src={data.screenshot} alt="Prospect homepage screenshot" width="1200" height="800" loading="lazy" /></>}
           {data.audit && <><h3>Homepage audit: {data.audit.score}/100</h3><ul className="audit">{data.audit.checks.map((c,i)=>(<li key={i}>{c.pass?"✅":"❌"} <b>{c.label}</b> — {c.detail}</li>))}</ul></>}
-          {data.offer && <><h3>What they offer today</h3><p>{data.offer}</p></>}
+          {data.research && <><h3>Prospect research (Mindcase)</h3>{data.research.traffic && <p>~{Number(data.research.traffic.monthlyVisits||0).toLocaleString()} visits/mo · Global rank #{data.research.traffic.globalRank} · Top country {data.research.traffic.topCountry} · {data.research.traffic.pagesPerVisit?.toFixed?.(1)} pages/visit{data.research.traffic.topKeywords?.length?` · Top keywords: ${data.research.traffic.topKeywords.join(", ")}`:""}</p>}{data.research.news?.length>0 && <ul>{data.research.news.map((n,i)=>(<li key={i}><a href={n.url} target="_blank">{n.title}</a> — {n.source}</li>))}</ul>}</>}{data.offer && <><h3>What they offer today</h3><p>{data.offer}</p></>}
           {data.proposal?.currentHeadline && <><h3>Current headline</h3><blockquote>{data.proposal.currentHeadline}</blockquote></>}
           <h3>3 improvements we recommend</h3>
           <ol className="imps">{data.proposal.improvements.map((im, i) => (
@@ -106,13 +109,13 @@ export default function Home() {
         <div><h3>3 · Send under your name</h3><p>Shareable white-label page or PDF. Specific beats generic, every time.</p></div>
       </section>
       <section id="pricing">
-        <p className="eyebrow center">ONE PACK, NO SUBSCRIPTION</p>
+        <p className="eyebrow center">🚀 LAUNCH PRICE — ENDS IN 7 DAYS · ONE PACK, NO SUBSCRIPTION</p><p className="hint center">Launch price ends in 7 days (3 Jan 2027, 11:59 PM IST) — price increases after. <Countdown/></p>
         <div className="tiers">
           {tiers.map(t => (
             <div key={t.name} className={`card tier ${t.hot ? "hot" : ""}`}>
-              {t.hot && <p className="eyebrow">SAVE 13% VS STARTER</p>}
+              {t.hot && <p className="eyebrow">SAVE 40% VS STARTER</p>}
               <h3 className="tiername">{t.name}</h3>
-              <h2>${t.price} <span>/ {t.unit}</span></h2>
+              <h2>{t.was && <s className="was">${t.was}</s>} ${t.price} <span>/ {t.unit}</span></h2>{t.was && <p className="launch">Launch price — ends 3 Jan, price increases after</p>}
               <ul>{t.features.map(f => <li key={f}>{f}</li>)}</ul>
               {t.name === "Agency"
                 ? <a className="buy ghostbtn" href={mail(t.name, t.price)}>Join waitlist</a>

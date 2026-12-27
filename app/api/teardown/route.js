@@ -1,3 +1,4 @@
+import {prospectResearch} from "../../../lib/mindcase.mjs";
 import {cleanDomain,trustGaps,opener,sampleTeardown,proposal,auditHtml,auditGaps} from "../../../lib/teardown.mjs";
 export const runtime="nodejs";
 export const maxDuration=60;
@@ -37,7 +38,8 @@ export async function POST(req){
     if(!bRes.ok) return Response.json({error:`Context.dev brand lookup failed (${bRes.status}). Check domain or key credits.`},{status:502});
     const b=await bRes.json(); const brand=b.brand||b;
     let md=""; if(sRes.ok){const s=await sRes.json(); md=s.markdown?.data||"";}
+    const research=await prospectResearch(domain,brand.name);
     const gaps=[...auditGaps(audit),...trustGaps(brand,md)];
-    return Response.json({mode:"live",brand,gaps,audit,screenshot:shot,opener:opener(brand,gaps),offer:brand.description||brand.slogan||null,excerpt:md.slice(0,600),proposal:proposal(brand,gaps,md)});
+    return Response.json({mode:"live",brand,gaps,audit,screenshot:shot,opener:opener(brand,gaps),offer:brand.description||brand.slogan||null,excerpt:md.slice(0,600),proposal:proposal(brand,gaps,md),research});
   }catch(e){return Response.json({error:"Teardown failed — try again"},{status:502});}
 }

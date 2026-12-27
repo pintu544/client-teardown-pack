@@ -1,32 +1,44 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 const LAUNCH_END = new Date("2027-01-03T23:59:00+05:30").getTime();
-function useCountdown(){const [left,setLeft]=useState(null);useEffect(()=>{const tick=()=>setLeft(Math.max(0,LAUNCH_END-Date.now()));tick();const id=setInterval(tick,1000);return()=>clearInterval(id)},[]);if(left===null)return "";const d=Math.floor(left/86400000),h=Math.floor(left/3600000)%24,m=Math.floor(left/60000)%60,sec=Math.floor(left/1000)%60;return left===0?"Launch price ended":`${d}d ${h}h ${m}m ${sec}s left`;}
-function Countdown(){const t=useCountdown();return <span className="countdown">⏳ Launch price ends in {t} — price increases after 3 Jan 2027, 11:59 PM IST</span>}
+function useCountdown(){const [left,setLeft]=useState(null);useEffect(()=>{const tick=()=>setLeft(Math.max(0,LAUNCH_END-Date.now()));tick();const id=setInterval(tick,1000);return()=>clearInterval(id)},[]);if(left===null)return "…";const d=Math.floor(left/86400000),h=Math.floor(left/3600000)%24,m=Math.floor(left/60000)%60,sec=Math.floor(left/1000)%60;return left===0?"ended":`${d}d ${h}h ${m}m ${sec}s`;}
+function Countdown(){const t=useCountdown();return <span className="countdown"><span className="dot" aria-hidden="true"/>Launch price ends in {t} · 3 Jan, 11:59 PM IST</span>}
 const mail = (tier, price) => `mailto:pksharmagh4@gmail.com?subject=${encodeURIComponent(`Website Pitch Pack ${tier} $${price}`)}`;
+function readableOn(hex){const m=/^#?([0-9a-f]{6})$/i.exec(hex||"");if(!m)return "#fff";const n=parseInt(m[1],16),r=(n>>16)&255,g=(n>>8)&255,b=n&255;const lum=(0.2126*r+0.7152*g+0.0722*b)/255;return lum>0.62?"#1b1813":"#fff";}
 export default function Home() {
   const [domain, setDomain] = useState("");
   const [studio, setStudio] = useState("");
   const [data, setData] = useState(null);
   const [err, setErr] = useState("");
+  const [buyErr, setBuyErr] = useState("");
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState("");
+  const [shareFallback, setShareFallback] = useState("");
   const [buying, setBuying] = useState("");
   const [step, setStep] = useState(0);
+  const [showSticky, setShowSticky] = useState(false);
   const resultRef = useRef(null);
+  const heroFormRef = useRef(null);
+  const domainRef = useRef(null);
+  useEffect(() => {
+    const el = heroFormRef.current; if (!el || !("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver(([e]) => setShowSticky(!e.isIntersecting && e.boundingClientRect.top < 0), { threshold: 0 });
+    io.observe(el); return () => io.disconnect();
+  }, []);
+  useEffect(() => { document.body.classList.toggle("has-sticky", showSticky); }, [showSticky]);
   async function buy(plan) {
-    setBuying(plan); setErr("");
+    setBuying(plan); setBuyErr("");
     try {
       const r = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ plan }) });
       const j = await r.json();
       if (r.ok && j.checkoutUrl) { location.href = j.checkoutUrl; return; }
-      setErr(j.error || "Checkout failed — email pksharmagh4@gmail.com to buy.");
-    } catch { setErr("Network error — email pksharmagh4@gmail.com to buy."); }
+      setBuyErr(j.error || "Checkout failed — email pksharmagh4@gmail.com to buy.");
+    } catch { setBuyErr("Network error — email pksharmagh4@gmail.com to buy."); }
     setBuying("");
   }
   async function run(e, demoDomain) {
-    e?.preventDefault(); const d = demoDomain || domain; if (!d.trim()) { setErr("Type a prospect domain first — or tap a demo below."); return; }
-    setDomain(d); setLoading(true); setErr(""); setData(null); setCopied(""); setStep(1);
+    e?.preventDefault(); const d = demoDomain || domain; if (!d.trim()) { setErr("Type a prospect domain first — or try a live demo below."); domainRef.current?.focus(); return; }
+    setDomain(d); setLoading(true); setErr(""); setData(null); setCopied(""); setShareFallback(""); setStep(1);
     const timers = [setTimeout(() => setStep(2), 2500), setTimeout(() => setStep(3), 6000)];
     try {
       const r = await fetch("/api/teardown", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ domain: d }) });
@@ -37,101 +49,172 @@ export default function Home() {
   }
   const b = data?.brand;
   const logo = b?.logo?.light?.url || b?.icon?.light?.url || b?.favicon?.url;
-  const primary = b?.colors?.primary || b?.colors?.palette?.[0]?.hex || "#a3e635";
+  const primary = b?.colors?.primary || b?.colors?.palette?.[0]?.hex || "#174c3c";
   function shareLink() {
     const payload = { brand: b, gaps: data.gaps, offer: data.offer, proposal: data.proposal, mode: data.mode, studio, audit: data.audit, screenshot: data.screenshot, research: data.research };
     return `${location.origin}/proposal#${btoa(unescape(encodeURIComponent(JSON.stringify(payload))))}`;
   }
+  async function copyText(text, key) {
+    try { await navigator.clipboard.writeText(text); setCopied(key); setShareFallback(""); }
+    catch { if (key === "link") setShareFallback(text); setCopied(""); }
+  }
   const tiers = [
-    { name: "Starter", plan: "starter", price: 3, was: 9, unit: "5 proposals · $0.60 each", features: ["5 white-label proposal pages", "3 improvements + suggested copy each", "Print / PDF export"] },
-    { name: "Core", plan: "core", price: 9, was: 39, unit: "25 proposals · $0.36 each", hot: true, features: ["25 white-label proposal pages", "Cold-email opener templates included", "Print / PDF export", "Your studio name on every proposal"] },
+    { name: "Starter", plan: "starter", price: 3, was: 9, unit: "5 proposals · $0.60 each · one-time", features: ["5 white-label proposal pages", "3 improvements + suggested copy each", "Print / PDF export"] },
+    { name: "Core", plan: "core", price: 9, was: 39, unit: "25 proposals · $0.36 each · one-time", hot: true, features: ["25 white-label proposal pages", "Cold-email opener templates included", "Print / PDF export", "Your studio name on every proposal"] },
     { name: "Agency", price: 69, unit: "coming soon", features: ["50+ proposals", "Team seats", "Priority support"] },
   ];
+  const today = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
   return (
     <main id="top">
-      <nav><b>◧ PitchPack</b><a href="#pricing">Pricing</a></nav>
-      <section className="hero">
-        <p className="eyebrow">FOR WEB DESIGNERS & SMALL STUDIOS · FREE SAMPLE</p>
-        <h1>Cold DM? Lead with a fix.</h1>
-        <p className="sub">Paste a prospect domain → get a branded redesign proposal in seconds: their logo & colors, homepage screenshot, audit score, 3 evidence-backed fixes, new headline & CTA. Send it under your studio name.</p>
-        <form onSubmit={run}>
-          <input value={domain} onChange={e => setDomain(e.target.value)} placeholder="prospect.com" aria-label="Prospect domain" />
-          <input value={studio} onChange={e => setStudio(e.target.value)} placeholder="Your studio name (optional)" aria-label="Your studio name" />
-          <button disabled={loading}>{loading ? "Building proposal…" : "Free sample proposal →"}</button>
-        </form>
-        <p className="hint"><Countdown/></p><p className="hint">✓ 1 free sample &nbsp;·&nbsp; ✓ No login, no card &nbsp;·&nbsp; ✓ Shareable link + PDF</p>
-        <div className="demochips"><span>No prospect handy? Try a live demo:</span>{["sleepyowl.co","thewholetruthfoods.com","nicobar.com"].map(d=>(<button key={d} type="button" className="chip" disabled={loading} onClick={(e)=>run(e,d)}>{d}</button>))}</div>
-        {loading && <div className="progress" role="status"><span className={step>=1?"on":""}>1 Brand</span><span className={step>=2?"on":""}>2 Screenshot + audit</span><span className={step>=3?"on":""}>3 Proposal</span></div>}
-        <div className="herovisual" aria-hidden="true"><div className="mock"><div className="mockbar"><i/><i/><i/></div><p className="eyebrow">REDESIGN PROPOSAL · YOUR STUDIO</p><h3 className="mockh">Their brand. Your name on it.</h3><p>Audit <b>63/100</b> · 25 images missing alt text · 2 H1s</p><div className="mockfix">Fix 1 — One clear headline + CTA above the fold</div><div className="mockfix">Fix 2 — Compress 910 KB homepage, load faster</div><span className="cta-chip">Book a free redesign call</span></div></div>
-        {err && <p className="err">{err}</p>}
-      </section>
-      {data && (
-        <section ref={resultRef} className="card proposal" style={{ borderTop: `6px solid ${primary}` }}>
-          {data.mode === "sample" && <p className="sample">⚠ SAMPLE MODE — demo output, not real brand data.</p>}
-          <p className="eyebrow">{studio ? `PREPARED BY ${studio.toUpperCase()}` : "WEBSITE REDESIGN PROPOSAL"} · FREE SAMPLE</p>
-          <div className="brandrow">
-            {logo ? <img src={logo} alt="" width="56" height="56" loading="lazy" /> : <span className="avatar">{(b.name || b.domain || "?")[0]}</span>}
-            <div><h2>{b.name || b.domain}</h2><p>{b.domain}{b.industries?.[0] ? ` · ${b.industries[0].industry}` : ""}</p></div>
-            {b.colors?.palette?.length > 0 && <div className="swatches">{b.colors.palette.slice(0, 5).map((c, i) => <span key={i} style={{ background: c.hex }} title={c.hex} />)}</div>}
+      <header className="nav"><div className="shell nav-in">
+        <a className="wordmark" href="#top"><span className="fold" aria-hidden="true"/>PitchPack</a>
+        <nav className="nav-links" aria-label="Page">
+          <a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a>
+          <a className="btn btn-small" href="#top" onClick={(e)=>{e.preventDefault();window.scrollTo({top:0,behavior:"smooth"});domainRef.current?.focus({preventScroll:true});}}>Free sample</a>
+        </nav>
+      </div></header>
+
+      <div className="shell">
+        <section className="hero">
+          <div className="hero-copy">
+            <p className="audience">For freelance web designers &amp; small agencies</p>
+            <h1>Cold DM? Lead with a <em>fix.</em></h1>
+            <p className="sub">Paste a prospect domain and get a branded redesign proposal in seconds — their logo and colors, homepage screenshot, audit score, three evidence-backed fixes, and a new headline and CTA. Send it under your studio name.</p>
+            <form ref={heroFormRef} onSubmit={run} noValidate>
+              <div className="field">
+                <label htmlFor="domain">Prospect domain</label>
+                <input id="domain" ref={domainRef} value={domain} onChange={e => setDomain(e.target.value)} placeholder="prospect.com" inputMode="url" autoComplete="off" spellCheck={false} aria-describedby="trust-line" />
+              </div>
+              <div className="field">
+                <label htmlFor="studio">Your studio name <span>(optional — appears on the proposal)</span></label>
+                <input id="studio" value={studio} onChange={e => setStudio(e.target.value)} placeholder="e.g. Studio North" autoComplete="organization" />
+              </div>
+              <button className="btn" disabled={loading} aria-live="polite">{loading ? "Building your proposal…" : "Get my free sample proposal"}</button>
+            </form>
+            {err && <p className="err" role="alert">{err}</p>}
+            <p className="trust" id="trust-line">1 free sample · No login, no card · Shareable link + PDF</p>
+            <Countdown/>
+            <div className="demochips"><span>No prospect handy? Try a live demo:</span>{["sleepyowl.co","thewholetruthfoods.com","nicobar.com"].map(d=>(<button key={d} type="button" className="chip" disabled={loading} onClick={(e)=>run(e,d)}>{d}</button>))}</div>
+            {loading && <div className="progress" role="status" aria-label="Building proposal"><span className={step>=1?"on":""}><b>01</b>Reading brand</span><span className={step>=2?"on":""}><b>02</b>Screenshot + audit</span><span className={step>=3?"on":""}><b>03</b>Writing proposal</span></div>}
           </div>
-          {data.screenshot && <><h3>Their homepage today</h3><img className="shot" src={data.screenshot} alt="Prospect homepage screenshot" width="1200" height="800" loading="lazy" /></>}
-          {data.audit && <><h3>Homepage audit: {data.audit.score}/100</h3><ul className="audit">{data.audit.checks.map((c,i)=>(<li key={i}>{c.pass?"✅":"❌"} <b>{c.label}</b> — {c.detail}</li>))}</ul></>}
-          {data.research && <><h3>Prospect research (Mindcase)</h3>{data.research.traffic && <p>~{Number(data.research.traffic.monthlyVisits||0).toLocaleString()} visits/mo · Global rank #{data.research.traffic.globalRank} · Top country {data.research.traffic.topCountry} · {data.research.traffic.pagesPerVisit?.toFixed?.(1)} pages/visit{data.research.traffic.topKeywords?.length?` · Top keywords: ${data.research.traffic.topKeywords.join(", ")}`:""}</p>}{data.research.news?.length>0 && <ul>{data.research.news.map((n,i)=>(<li key={i}><a href={n.url} target="_blank">{n.title}</a> — {n.source}</li>))}</ul>}</>}{data.offer && <><h3>What they offer today</h3><p>{data.offer}</p></>}
-          {data.proposal?.currentHeadline && <><h3>Current headline</h3><blockquote>{data.proposal.currentHeadline}</blockquote></>}
-          <h3>3 improvements we recommend</h3>
-          <ol className="imps">{data.proposal.improvements.map((im, i) => (
-            <li key={i}><b>{im.title}</b><p>{im.why}</p><p className="evidence">Evidence: {im.evidence}</p></li>))}
-          </ol>
-          <h3>Suggested new headline & CTA</h3>
-          <div className="suggested" style={{ borderColor: primary }}>
-            <p className="suggested-h">{data.proposal.suggested.headline}</p>
-            <p>{data.proposal.suggested.sub}</p>
-            <span className="cta-chip" style={{ background: primary }}>{data.proposal.suggested.cta}</span>
+
+          <div aria-hidden="true"><div className="sheet-wrap">
+            <span className="crop tl"/><span className="crop tr"/><span className="crop bl"/><span className="crop br"/>
+            <div className="sheet">
+              <div className="palette-strip"><i style={{background:"#174c3c"}}/><i style={{background:"#c9a227"}}/><i style={{background:"#8a4b2a"}}/><i style={{background:"#2e4057"}}/><i style={{background:"#d8cdb4"}}/></div>
+              <span className="preview-tag">SAMPLE PREVIEW</span>
+              <div className="letterhead letterhead-preview"><span>Prepared by Your Studio</span><span>for prospect.com</span></div>
+              <h2>Their brand. Your name on it.</h2>
+              <div className="score-row"><span className="score">63<small>/100</small></span><span className="score-label">Homepage audit — 25 images missing alt text, two H1s competing.</span></div>
+              <ol className="imps">
+                <li><span className="num">1</span><div><b>One clear headline + CTA above the fold</b><p>Visitors should know the offer in five seconds.</p></div></li>
+                <li><span className="num">2</span><div><b>Compress the 910 KB homepage</b><p>Load faster, keep more of the traffic they already get.</p></div></li>
+              </ol>
+              <span className="cta-chip" style={{background:"#174c3c",color:"#fff"}}>Book a free redesign call</span>
+            </div>
           </div>
-          {(b.links?.pricing || Object.keys(b.socials || {}).length > 0) && <>
-            <h3>Signals checked</h3><p className="links">
-              {b.links?.pricing && <a href={b.links.pricing} target="_blank">Pricing page ↗</a>}
-              {Object.entries(b.socials || {}).map(([k, v]) => <a key={k} href={v} target="_blank">{k} ↗</a>)}
-            </p></>}
-          <div className="actions">
-            <button onClick={() => { navigator.clipboard.writeText(shareLink()); setCopied("link"); }}>{copied === "link" ? "Share link copied ✓" : "Copy shareable proposal link"}</button>
-            <a className="buy ghostbtn" href={shareLink()} target="_blank">Open proposal page ↗</a>
-            <button className="ghost" onClick={() => window.print()}>Print / PDF</button>
+          <p className="sheet-caption">What your prospect opens: their brand, your studio name, three specific fixes.</p>
           </div>
-          <h3>Upsell: cold-email opener</h3>
-          <blockquote>{data.opener}</blockquote>
-          <button className="ghost" onClick={() => { navigator.clipboard.writeText(data.opener); setCopied("opener"); }}>{copied === "opener" ? "Copied ✓" : "Copy opener"}</button>
         </section>
-      )}
-      <section className="grid">
-        <div><h3>1 · Paste a prospect</h3><p>Any local business or company domain you want as a client.</p></div>
-        <div><h3>2 · Get the proposal</h3><p>Their brand, 3 fixes with evidence, new headline & CTA — in seconds.</p></div>
-        <div><h3>3 · Send under your name</h3><p>Shareable white-label page or PDF. Specific beats generic, every time.</p></div>
-      </section>
-      <section id="pricing">
-        <p className="eyebrow center">🚀 LAUNCH PRICE — ENDS IN 7 DAYS · ONE PACK, NO SUBSCRIPTION</p><p className="hint center">Launch price ends in 7 days (3 Jan 2027, 11:59 PM IST) — price increases after. <Countdown/></p>
-        <div className="tiers">
-          {tiers.map(t => (
-            <div key={t.name} className={`card tier ${t.hot ? "hot" : ""}`}>
-              {t.hot && <p className="eyebrow">SAVE 40% VS STARTER</p>}
-              <h3 className="tiername">{t.name}</h3>
-              <h2>{t.was && <s className="was">${t.was}</s>} ${t.price} <span>/ {t.unit}</span></h2>{t.was && <p className="launch">Launch price — ends 3 Jan, price increases after</p>}
-              <ul>{t.features.map(f => <li key={f}>{f}</li>)}</ul>
-              {t.name === "Agency"
-                ? <a className="buy ghostbtn" href={mail(t.name, t.price)}>Join waitlist</a>
-                : <button className="buy" disabled={buying === t.plan} onClick={() => buy(t.plan)}>{buying === t.plan ? "Opening secure checkout…" : `Get ${t.name} — $${t.price}`}</button>}
-            </div>))}
-        </div>
-        <p className="hint center">Checkout by Dodo Payments (cards + UPI), activating now — if checkout is not open yet, email pksharmagh4@gmail.com to reserve at this price, no payment now. Activation by email after payment confirms. One client reply pays for the pack.</p>
-        <div className="faq">
-          <h3>Questions</h3>
-          <p><b>Is the sample really free?</b> Yes — 1 watermarked sample, no login, no card.</p>
-          <p><b>What do I send my prospect?</b> A white-label proposal page link or PDF under your studio name, with their brand, 3 evidence-backed fixes and suggested headline/CTA.</p>
-          <p><b>Subscription?</b> No. One pack, use proposals when you need them.</p>
-          <p><b>How do paid packs activate?</b> By email after Dodo confirms payment. If checkout shows activating, email pksharmagh4@gmail.com and we will reserve your pack.</p>
-        </div>
-      </section>
-      <a className="stickycta" href="#top" onClick={(e)=>{e.preventDefault();window.scrollTo({top:0,behavior:"smooth"});}}>Free sample proposal →</a><footer>Built for Hackmas 2026 · Brand & web data by Context.dev · Free sample is watermarked; paid packs are white-label.</footer>
+
+        {data && (
+          <section ref={resultRef} className="result" aria-label="Your sample proposal">
+            <div className="sheet-wrap">
+              <div className="sheet">
+                {b.colors?.palette?.length > 0 && <div className="palette-strip" aria-hidden="true">{b.colors.palette.slice(0,5).map((c,i)=><i key={i} style={{background:c.hex}}/>)}</div>}
+                {data.mode === "sample" && <p className="sample">Sample mode — demo output, not real brand data.</p>}
+                <div className="letterhead"><span>{studio ? `Prepared by ${studio}` : "Website redesign proposal"}</span><span>for {b.domain}</span><span>{today} · Free sample</span></div>
+                <div className="brandrow">
+                  {logo ? <img src={logo} alt={`${b.name || b.domain} logo`} width="54" height="54" loading="lazy" /> : <span className="avatar">{(b.name || b.domain || "?")[0]}</span>}
+                  <div><h2>{b.name || b.domain}</h2><p>{b.domain}{b.industries?.[0] ? ` · ${b.industries[0].industry}` : ""}</p></div>
+                  {b.colors?.palette?.length > 0 && <div className="swatches">{b.colors.palette.slice(0, 5).map((c, i) => <span key={i} style={{ background: c.hex }} title={c.hex} />)}</div>}
+                </div>
+                {data.audit && <div className="score-row"><span className="score">{data.audit.score}<small>/100</small></span><span className="score-label">Homepage audit score, from the checks below.</span></div>}
+                {data.screenshot && <><h3>Their homepage today</h3><img className="shot" src={data.screenshot} alt="Prospect homepage screenshot" width="1200" height="800" loading="lazy" /></>}
+                {data.audit && <><h3>Audit checks</h3><ul className="audit">{data.audit.checks.map((c,i)=>(<li key={i}><span className={`mark ${c.pass?"pass":"fail"}`} aria-hidden="true">{c.pass?"✓":"✕"}</span><span><span className="sr-only">{c.pass?"Pass: ":"Needs work: "}</span><b>{c.label}</b> — {c.detail}</span></li>))}</ul></>}
+                {data.research && <><h3>Prospect research</h3>{data.research.traffic && <p>~{Number(data.research.traffic.monthlyVisits||0).toLocaleString()} visits/mo · Global rank #{data.research.traffic.globalRank} · Top country {data.research.traffic.topCountry} · {data.research.traffic.pagesPerVisit?.toFixed?.(1)} pages/visit{data.research.traffic.topKeywords?.length?` · Top keywords: ${data.research.traffic.topKeywords.join(", ")}`:""}</p>}{data.research.news?.length>0 && <ul>{data.research.news.map((n,i)=>(<li key={i}><a href={n.url} target="_blank" rel="noreferrer">{n.title}</a> — {n.source}</li>))}</ul>}</>}
+                {data.offer && <><h3>What they offer today</h3><p>{data.offer}</p></>}
+                {data.proposal?.currentHeadline && <><h3>Current headline</h3><blockquote>{data.proposal.currentHeadline}</blockquote></>}
+                <h3>3 improvements we recommend</h3>
+                <ol className="imps">{data.proposal.improvements.map((im, i) => (
+                  <li key={i}><span className="num">{i+1}</span><div><b>{im.title}</b><p>{im.why}</p><p className="evidence">Evidence: {im.evidence}</p></div></li>))}
+                </ol>
+                <h3>Suggested new headline &amp; CTA</h3>
+                <div className="suggested">
+                  <p className="suggested-h">{data.proposal.suggested.headline}</p>
+                  <p>{data.proposal.suggested.sub}</p>
+                  <span className="cta-chip" style={{ background: primary, color: readableOn(primary) }}>{data.proposal.suggested.cta}</span>
+                </div>
+                {(b.links?.pricing || Object.keys(b.socials || {}).length > 0) && <>
+                  <h3>Signals checked</h3><p className="links">
+                    {b.links?.pricing && <a href={b.links.pricing} target="_blank" rel="noreferrer">Pricing page ↗</a>}
+                    {Object.entries(b.socials || {}).map(([k, v]) => <a key={k} href={v} target="_blank" rel="noreferrer">{k} ↗</a>)}
+                  </p></>}
+              </div>
+            </div>
+            <div className="toolbar">
+              <button className="btn" onClick={() => copyText(shareLink(), "link")}>{copied === "link" ? "Share link copied" : "Copy shareable proposal link"}</button>
+              <a className="btn btn-ghost" href={shareLink()} target="_blank" rel="noreferrer">Open proposal page ↗</a>
+              <button className="btn btn-ghost" onClick={() => window.print()}>Print / PDF</button>
+            </div>
+            {shareFallback && <div className="share-fallback"><label className="sr-only" htmlFor="share-url">Shareable proposal link</label><input id="share-url" readOnly value={shareFallback} onFocus={e=>e.target.select()} /></div>}
+            <div className="opener">
+              <h3>Cold-email opener</h3>
+              <p>Included with the Core pack — paste it above your proposal link so the first line already sounds like you did the homework.</p>
+              <blockquote>{data.opener}</blockquote>
+              <button className="btn btn-ghost" onClick={() => copyText(data.opener, "opener")}>{copied === "opener" ? "Copied" : "Copy opener"}</button>
+            </div>
+          </section>
+        )}
+
+        <section className="section" id="how">
+          <h2>Specific beats generic, every time.</h2>
+          <p className="lede">A cold DM that names a real problem on their homepage gets read. One that says “I build websites” gets archived.</p>
+          <div className="steps">
+            <div className="step"><span className="num">1</span><h3>Paste a prospect</h3><p>Any local business or company domain you want as a client.</p></div>
+            <div className="step"><span className="num">2</span><h3>Get the proposal</h3><p>Their brand, screenshot and audit, three fixes with evidence, new headline and CTA — in seconds.</p></div>
+            <div className="step"><span className="num">3</span><h3>Send under your name</h3><p>A shareable white-label page or PDF with your studio name on it. No PitchPack branding in front of your prospect.</p></div>
+          </div>
+        </section>
+
+        <section className="section" id="pricing">
+          <h2>One pack. No subscription.</h2>
+          <p className="lede">Launch pricing while PitchPack is new — it increases after 3 Jan 2027, 11:59 PM IST.</p>
+          <p className="pricing-count"><Countdown/></p>
+          <div className="tiers">
+            {tiers.map(t => (
+              <div key={t.name} className={`tier ${t.hot ? "hot" : ""}`}>
+                {t.hot && <span className="tag">Most picked</span>}
+                <h3 className="tiername">{t.name}</h3>
+                <div className="price-row"><span className="price">${t.price}</span>{t.was && <span className="was">was <s>${t.was}</s></span>}</div>
+                <p className="unit">{t.unit}</p>
+                <ul>{t.features.map(f => <li key={f}>{f}</li>)}</ul>
+                {t.name === "Agency"
+                  ? <a className="btn btn-ghost" href={mail(t.name, t.price)}>Join waitlist</a>
+                  : <button className="btn" disabled={buying === t.plan} onClick={() => buy(t.plan)}>{buying === t.plan ? "Opening secure checkout…" : `Get ${t.name} — $${t.price}`}</button>}
+              </div>))}
+          </div>
+          {buyErr && <p className="err" role="alert">{buyErr}</p>}
+          <p className="dodo-note">Checkout by Dodo Payments (cards + UPI), activating now — if checkout is not open yet, email <a href="mailto:pksharmagh4@gmail.com">pksharmagh4@gmail.com</a> to reserve at this price, no payment now. Activation by email after payment confirms.</p>
+        </section>
+
+        <section className="section" id="faq">
+          <h2>Questions</h2>
+          <div className="faq">
+            <details><summary>Is the sample really free?</summary><p>Yes — one watermarked sample, no login, no card. Paid packs remove the watermark and put your studio name on every proposal.</p></details>
+            <details><summary>What do I send my prospect?</summary><p>A white-label proposal page link or PDF under your studio name, with their brand, three evidence-backed fixes and a suggested headline and CTA.</p></details>
+            <details><summary>Is it a subscription?</summary><p>No. One pack, use proposals when you need them.</p></details>
+            <details><summary>How do paid packs activate?</summary><p>By email after Dodo Payments confirms payment. If checkout shows as activating, email pksharmagh4@gmail.com and we will reserve your pack at the launch price.</p></details>
+          </div>
+        </section>
+      </div>
+
+      <footer><div className="shell footer-in">
+        <span><b style={{color:"var(--ink)"}}>PitchPack</b> · Free sample is watermarked; paid packs are white-label.</span>
+        <span>Brand &amp; web data by Context.dev · Research by Mindcase · <a href="mailto:pksharmagh4@gmail.com">pksharmagh4@gmail.com</a></span>
+      </div></footer>
+
+      {showSticky && <button type="button" className="btn stickycta" onClick={()=>{window.scrollTo({top:0,behavior:"smooth"});setTimeout(()=>domainRef.current?.focus({preventScroll:true}),450);}}>Get my free sample proposal</button>}
     </main>
   );
 }

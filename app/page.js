@@ -1,8 +1,9 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { ArrowRight, BadgeCheck, Building2, Camera, Check, Copy, ExternalLink, FileText, Gauge, Globe, Link2, LoaderCircle, Lock, Mail, Palette, Plus, Printer, Send, Sparkles, Timer, X } from "lucide-react";
 const LAUNCH_END = new Date("2027-01-03T23:59:00+05:30").getTime();
 function useCountdown(){const [left,setLeft]=useState(null);useEffect(()=>{const tick=()=>setLeft(Math.max(0,LAUNCH_END-Date.now()));tick();const id=setInterval(tick,1000);return()=>clearInterval(id)},[]);if(left===null)return "…";const d=Math.floor(left/86400000),h=Math.floor(left/3600000)%24,m=Math.floor(left/60000)%60,sec=Math.floor(left/1000)%60;return left===0?"ended":`${d}d ${h}h ${m}m ${sec}s`;}
-function Countdown(){const t=useCountdown();return <span className="countdown"><span className="dot" aria-hidden="true"/>Launch price ends in {t} · 3 Jan, 11:59 PM IST</span>}
+function Countdown(){const t=useCountdown();return <span className="countdown"><Timer size={15} strokeWidth={2.2} aria-hidden="true"/>Launch price ends in {t} · 3 Jan, 11:59 PM IST</span>}
 const mail = (tier, price) => `mailto:pksharmagh4@gmail.com?subject=${encodeURIComponent(`Website Pitch Pack ${tier} $${price}`)}`;
 function readableOn(hex){const m=/^#?([0-9a-f]{6})$/i.exec(hex||"");if(!m)return "#fff";const n=parseInt(m[1],16),r=(n>>16)&255,g=(n>>8)&255,b=n&255;const lum=(0.2126*r+0.7152*g+0.0722*b)/255;return lum>0.62?"#1b1813":"#fff";}
 export default function Home() {
@@ -67,7 +68,7 @@ export default function Home() {
   return (
     <main id="top">
       <header className="nav"><div className="shell nav-in">
-        <a className="wordmark" href="#top"><span className="fold" aria-hidden="true"/>PitchPack</a>
+        <a className="wordmark" href="#top"><span className="logo-mark" aria-hidden="true"><FileText size={18} strokeWidth={2.2}/></span>PitchPack</a>
         <nav className="nav-links" aria-label="Page">
           <a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a>
           <a className="btn btn-small" href="#top" onClick={(e)=>{e.preventDefault();window.scrollTo({top:0,behavior:"smooth"});domainRef.current?.focus({preventScroll:true});}}>Free sample</a>
@@ -89,16 +90,16 @@ export default function Home() {
                 <label htmlFor="studio">Your studio name <span>(optional — appears on the proposal)</span></label>
                 <input id="studio" value={studio} onChange={e => setStudio(e.target.value)} placeholder="e.g. Studio North" autoComplete="organization" />
               </div>
-              <button className="btn" disabled={loading} aria-live="polite">{loading ? "Building your proposal…" : "Get my free sample proposal"}</button>
+              <button className="btn" disabled={loading} aria-live="polite">{loading ? <><LoaderCircle size={18} className="spin" aria-hidden="true"/>Building your proposal…</> : <>Get my free sample proposal<ArrowRight size={18} aria-hidden="true"/></>}</button>
             </form>
             {err && <p className="err" role="alert">{err}</p>}
-            <p className="trust" id="trust-line">1 free sample · No login, no card · Shareable link + PDF</p>
+            <p className="trust" id="trust-line"><span><BadgeCheck size={16} aria-hidden="true"/>1 free sample</span><span><Lock size={16} aria-hidden="true"/>No login, no card</span><span><Link2 size={16} aria-hidden="true"/>Shareable link + PDF</span></p>
             <Countdown/>
-            <div className="demochips"><span>No prospect handy? Try a live demo:</span>{["sleepyowl.co","thewholetruthfoods.com","nicobar.com"].map(d=>(<button key={d} type="button" className="chip" disabled={loading} onClick={(e)=>run(e,d)}>{d}</button>))}</div>
-            {loading && <div className="progress" role="status" aria-label="Building proposal"><span className={step>=1?"on":""}><b>01</b>Reading brand</span><span className={step>=2?"on":""}><b>02</b>Screenshot + audit</span><span className={step>=3?"on":""}><b>03</b>Writing proposal</span></div>}
+            <div className="demochips"><span>No prospect handy? Try a live demo:</span>{["sleepyowl.co","thewholetruthfoods.com","nicobar.com"].map(d=>(<button key={d} type="button" className="chip" disabled={loading} onClick={(e)=>run(e,d)}><Globe size={14} aria-hidden="true"/>{d}</button>))}</div>
+            {loading && <div className="progress" role="status" aria-label="Building proposal"><span className={step>=1?"on":""}><b>01</b><Palette size={16} aria-hidden="true"/> Reading brand</span><span className={step>=2?"on":""}><b>02</b><Camera size={16} aria-hidden="true"/> Screenshot + audit</span><span className={step>=3?"on":""}><b>03</b><Sparkles size={16} aria-hidden="true"/> Writing proposal</span></div>}
           </div>
 
-          <div aria-hidden="true"><div className="sheet-wrap">
+          <div><div className="sheet-wrap">
             <span className="crop tl"/><span className="crop tr"/><span className="crop bl"/><span className="crop br"/>
             <div className="sheet">
               <div className="palette-strip"><i style={{background:"#174c3c"}}/><i style={{background:"#c9a227"}}/><i style={{background:"#8a4b2a"}}/><i style={{background:"#2e4057"}}/><i style={{background:"#d8cdb4"}}/></div>
@@ -110,7 +111,7 @@ export default function Home() {
                 <li><span className="num">1</span><div><b>One clear headline + CTA above the fold</b><p>Visitors should know the offer in five seconds.</p></div></li>
                 <li><span className="num">2</span><div><b>Compress the 910 KB homepage</b><p>Load faster, keep more of the traffic they already get.</p></div></li>
               </ol>
-              <span className="cta-chip" style={{background:"#174c3c",color:"#fff"}}>Book a free redesign call</span>
+              <a className="cta-chip" href="mailto:pksharmagh4@gmail.com?subject=Book%20a%20free%20redesign%20call" style={{background:"#174c3c",color:"#fff"}}>Book a free redesign call<ArrowRight size={16} aria-hidden="true"/></a>
             </div>
           </div>
           <p className="sheet-caption">What your prospect opens: their brand, your studio name, three specific fixes.</p>
@@ -125,13 +126,13 @@ export default function Home() {
                 {data.mode === "sample" && <p className="sample">Sample mode — demo output, not real brand data.</p>}
                 <div className="letterhead"><span>{studio ? `Prepared by ${studio}` : "Website redesign proposal"}</span><span>for {b.domain}</span><span>{today} · Free sample</span></div>
                 <div className="brandrow">
-                  {logo ? <img src={logo} alt={`${b.name || b.domain} logo`} width="54" height="54" loading="lazy" /> : <span className="avatar">{(b.name || b.domain || "?")[0]}</span>}
+                  {logo ? <img src={logo} alt={`${b.name || b.domain} logo`} width="54" height="54" loading="lazy" /> : <span className="avatar"><Building2 size={26} aria-hidden="true"/></span>}
                   <div><h2>{b.name || b.domain}</h2><p>{b.domain}{b.industries?.[0] ? ` · ${b.industries[0].industry}` : ""}</p></div>
                   {b.colors?.palette?.length > 0 && <div className="swatches">{b.colors.palette.slice(0, 5).map((c, i) => <span key={i} style={{ background: c.hex }} title={c.hex} />)}</div>}
                 </div>
                 {data.audit && <div className="score-row"><span className="score">{data.audit.score}<small>/100</small></span><span className="score-label">Homepage audit score, from the checks below.</span></div>}
                 {data.screenshot && <><h3>Their homepage today</h3><img className="shot" src={data.screenshot} alt="Prospect homepage screenshot" width="1200" height="800" loading="lazy" /></>}
-                {data.audit && <><h3>Audit checks</h3><ul className="audit">{data.audit.checks.map((c,i)=>(<li key={i}><span className={`mark ${c.pass?"pass":"fail"}`} aria-hidden="true">{c.pass?"✓":"✕"}</span><span><span className="sr-only">{c.pass?"Pass: ":"Needs work: "}</span><b>{c.label}</b> — {c.detail}</span></li>))}</ul></>}
+                {data.audit && <><h3>Audit checks</h3><ul className="audit">{data.audit.checks.map((c,i)=>(<li key={i}><span className={`mark ${c.pass?"pass":"fail"}`} aria-hidden="true">{c.pass?<Check size={14} strokeWidth={3} aria-hidden="true"/>:<X size={14} strokeWidth={3} aria-hidden="true"/>}</span><span><span className="sr-only">{c.pass?"Pass: ":"Needs work: "}</span><b>{c.label}</b> — {c.detail}</span></li>))}</ul></>}
                 {data.research && <><h3>Prospect research</h3>{data.research.traffic && <p>~{Number(data.research.traffic.monthlyVisits||0).toLocaleString()} visits/mo · Global rank #{data.research.traffic.globalRank} · Top country {data.research.traffic.topCountry} · {data.research.traffic.pagesPerVisit?.toFixed?.(1)} pages/visit{data.research.traffic.topKeywords?.length?` · Top keywords: ${data.research.traffic.topKeywords.join(", ")}`:""}</p>}{data.research.news?.length>0 && <ul>{data.research.news.map((n,i)=>(<li key={i}><a href={n.url} target="_blank" rel="noreferrer">{n.title}</a> — {n.source}</li>))}</ul>}</>}
                 {data.offer && <><h3>What they offer today</h3><p>{data.offer}</p></>}
                 {data.proposal?.currentHeadline && <><h3>Current headline</h3><blockquote>{data.proposal.currentHeadline}</blockquote></>}
@@ -143,26 +144,26 @@ export default function Home() {
                 <div className="suggested">
                   <p className="suggested-h">{data.proposal.suggested.headline}</p>
                   <p>{data.proposal.suggested.sub}</p>
-                  <span className="cta-chip" style={{ background: primary, color: readableOn(primary) }}>{data.proposal.suggested.cta}</span>
+                  <a className="cta-chip" href={`mailto:pksharmagh4@gmail.com?subject=${encodeURIComponent(`Redesign call — ${b.domain}`)}&body=${encodeURIComponent(`Hi, I saw the proposal for ${b.domain} and want to book a free redesign call.`)}`} style={{ background: primary, color: readableOn(primary) }}>{data.proposal.suggested.cta}<ArrowRight size={16} aria-hidden="true"/></a>
                 </div>
                 {(b.links?.pricing || Object.keys(b.socials || {}).length > 0) && <>
                   <h3>Signals checked</h3><p className="links">
-                    {b.links?.pricing && <a href={b.links.pricing} target="_blank" rel="noreferrer">Pricing page ↗</a>}
-                    {Object.entries(b.socials || {}).map(([k, v]) => <a key={k} href={v} target="_blank" rel="noreferrer">{k} ↗</a>)}
+                    {b.links?.pricing && <a href={b.links.pricing} target="_blank" rel="noreferrer">Pricing page <ExternalLink size={14} aria-hidden="true"/></a>}
+                    {Object.entries(b.socials || {}).map(([k, v]) => <a key={k} href={v} target="_blank" rel="noreferrer">{k} <ExternalLink size={14} aria-hidden="true"/></a>)}
                   </p></>}
               </div>
             </div>
             <div className="toolbar">
-              <button className="btn" onClick={() => copyText(shareLink(), "link")}>{copied === "link" ? "Share link copied" : "Copy shareable proposal link"}</button>
-              <a className="btn btn-ghost" href={shareLink()} target="_blank" rel="noreferrer">Open proposal page ↗</a>
-              <button className="btn btn-ghost" onClick={() => window.print()}>Print / PDF</button>
+              <button className="btn" onClick={() => copyText(shareLink(), "link")}>{copied === "link" ? <><Check size={17} aria-hidden="true"/>Share link copied</> : <><Copy size={17} aria-hidden="true"/>Copy shareable proposal link</>}</button>
+              <a className="btn btn-ghost" href={shareLink()} target="_blank" rel="noreferrer">Open proposal page <ExternalLink size={16} aria-hidden="true"/></a>
+              <button className="btn btn-ghost" onClick={() => window.print()}><Printer size={17} aria-hidden="true"/>Print / PDF</button>
             </div>
             {shareFallback && <div className="share-fallback"><label className="sr-only" htmlFor="share-url">Shareable proposal link</label><input id="share-url" readOnly value={shareFallback} onFocus={e=>e.target.select()} /></div>}
             <div className="opener">
-              <h3>Cold-email opener</h3>
+              <h3 className="icon-h"><Mail size={20} aria-hidden="true"/>Cold-email opener</h3>
               <p>Included with the Core pack — paste it above your proposal link so the first line already sounds like you did the homework.</p>
               <blockquote>{data.opener}</blockquote>
-              <button className="btn btn-ghost" onClick={() => copyText(data.opener, "opener")}>{copied === "opener" ? "Copied" : "Copy opener"}</button>
+              <button className="btn btn-ghost" onClick={() => copyText(data.opener, "opener")}>{copied === "opener" ? <><Check size={17} aria-hidden="true"/>Copied</> : <><Copy size={17} aria-hidden="true"/>Copy opener</>}</button>
             </div>
           </section>
         )}
@@ -171,9 +172,9 @@ export default function Home() {
           <h2>Specific beats generic, every time.</h2>
           <p className="lede">A cold DM that names a real problem on their homepage gets read. One that says “I build websites” gets archived.</p>
           <div className="steps">
-            <div className="step"><span className="num">1</span><h3>Paste a prospect</h3><p>Any local business or company domain you want as a client.</p></div>
-            <div className="step"><span className="num">2</span><h3>Get the proposal</h3><p>Their brand, screenshot and audit, three fixes with evidence, new headline and CTA — in seconds.</p></div>
-            <div className="step"><span className="num">3</span><h3>Send under your name</h3><p>A shareable white-label page or PDF with your studio name on it. No PitchPack branding in front of your prospect.</p></div>
+            <div className="step"><span className="step-icon"><Globe size={24} aria-hidden="true"/><small>1</small></span><h3>Paste a prospect</h3><p>Any local business or company domain you want as a client.</p></div>
+            <div className="step"><span className="step-icon"><Gauge size={24} aria-hidden="true"/><small>2</small></span><h3>Get the proposal</h3><p>Their brand, screenshot and audit, three fixes with evidence, new headline and CTA — in seconds.</p></div>
+            <div className="step"><span className="step-icon"><Send size={24} aria-hidden="true"/><small>3</small></span><h3>Send under your name</h3><p>A shareable white-label page or PDF with your studio name on it. No PitchPack branding in front of your prospect.</p></div>
           </div>
         </section>
 
@@ -188,10 +189,10 @@ export default function Home() {
                 <h3 className="tiername">{t.name}</h3>
                 <div className="price-row"><span className="price">${t.price}</span>{t.was && <span className="was">was <s>${t.was}</s></span>}</div>
                 <p className="unit">{t.unit}</p>
-                <ul>{t.features.map(f => <li key={f}>{f}</li>)}</ul>
+                <ul>{t.features.map(f => <li key={f}><Check size={17} strokeWidth={2.6} aria-hidden="true"/><span>{f}</span></li>)}</ul>
                 {t.name === "Agency"
-                  ? <a className="btn btn-ghost" href={mail(t.name, t.price)}>Join waitlist</a>
-                  : <button className="btn" disabled={buying === t.plan} onClick={() => buy(t.plan)}>{buying === t.plan ? "Opening secure checkout…" : `Get ${t.name} — $${t.price}`}</button>}
+                  ? <a className="btn btn-ghost" href={mail(t.name, t.price)}><Mail size={17} aria-hidden="true"/>Join waitlist</a>
+                  : <button className="btn" disabled={buying === t.plan} onClick={() => buy(t.plan)}>{buying === t.plan ? <><LoaderCircle size={17} className="spin" aria-hidden="true"/>Opening secure checkout…</> : <>Get {t.name} — ${t.price}<ArrowRight size={17} aria-hidden="true"/></>}</button>}
               </div>))}
           </div>
           {buyErr && <p className="err" role="alert">{buyErr}</p>}
@@ -201,10 +202,10 @@ export default function Home() {
         <section className="section" id="faq">
           <h2>Questions</h2>
           <div className="faq">
-            <details><summary>Is the sample really free?</summary><p>Yes — one watermarked sample, no login, no card. Paid packs remove the watermark and put your studio name on every proposal.</p></details>
-            <details><summary>What do I send my prospect?</summary><p>A white-label proposal page link or PDF under your studio name, with their brand, three evidence-backed fixes and a suggested headline and CTA.</p></details>
-            <details><summary>Is it a subscription?</summary><p>No. One pack, use proposals when you need them.</p></details>
-            <details><summary>How do paid packs activate?</summary><p>By email after Dodo Payments confirms payment. If checkout shows as activating, email pksharmagh4@gmail.com and we will reserve your pack at the launch price.</p></details>
+            <details><summary><span>Is the sample really free?</span><Plus size={20} className="faq-icon" aria-hidden="true"/></summary><p>Yes — one watermarked sample, no login, no card. Paid packs remove the watermark and put your studio name on every proposal.</p></details>
+            <details><summary><span>What do I send my prospect?</span><Plus size={20} className="faq-icon" aria-hidden="true"/></summary><p>A white-label proposal page link or PDF under your studio name, with their brand, three evidence-backed fixes and a suggested headline and CTA.</p></details>
+            <details><summary><span>Is it a subscription?</span><Plus size={20} className="faq-icon" aria-hidden="true"/></summary><p>No. One pack, use proposals when you need them.</p></details>
+            <details><summary><span>How do paid packs activate?</span><Plus size={20} className="faq-icon" aria-hidden="true"/></summary><p>By email after Dodo Payments confirms payment. If checkout shows as activating, email pksharmagh4@gmail.com and we will reserve your pack at the launch price.</p></details>
           </div>
         </section>
       </div>
@@ -214,7 +215,7 @@ export default function Home() {
         <span>Brand &amp; web data by Context.dev · Research by Mindcase · <a href="mailto:pksharmagh4@gmail.com">pksharmagh4@gmail.com</a></span>
       </div></footer>
 
-      {showSticky && <button type="button" className="btn stickycta" onClick={()=>{window.scrollTo({top:0,behavior:"smooth"});setTimeout(()=>domainRef.current?.focus({preventScroll:true}),450);}}>Get my free sample proposal</button>}
+      {showSticky && <button type="button" className="btn stickycta" onClick={()=>{window.scrollTo({top:0,behavior:"smooth"});setTimeout(()=>domainRef.current?.focus({preventScroll:true}),450);}}>Get my free sample proposal<ArrowRight size={18} aria-hidden="true"/></button>}
     </main>
   );
 }

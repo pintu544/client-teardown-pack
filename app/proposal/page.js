@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { ArrowRight, Building2, Check, ExternalLink, Printer, X } from "lucide-react";
 function readableOn(hex){const m=/^#?([0-9a-f]{6})$/i.exec(hex||"");if(!m)return "#fff";const n=parseInt(m[1],16),r=(n>>16)&255,g=(n>>8)&255,b=n&255;const lum=(0.2126*r+0.7152*g+0.0722*b)/255;return lum>0.62?"#1b1813":"#fff";}
 export default function ProposalPage() {
   const [data, setData] = useState(null);
@@ -26,15 +27,15 @@ export default function ProposalPage() {
           {data.mode === "sample" && <p className="sample">Sample mode — demo output, not real brand data.</p>}
           <div className="letterhead"><span>{data.studio ? `Prepared by ${data.studio}` : "Website redesign proposal"}</span><span>for {b.domain}</span><span>{today}</span></div>
           <div className="brandrow">
-            {logo ? <img src={logo} alt={`${b.name || b.domain} logo`} /> : <span className="avatar">{(b.name || b.domain || "?")[0]}</span>}
+            {logo ? <img src={logo} alt={`${b.name || b.domain} logo`} /> : <span className="avatar"><Building2 size={26} aria-hidden="true"/></span>}
             <div><h2>{b.name || b.domain}</h2><p>{b.domain}{b.industries?.[0] ? ` · ${b.industries[0].industry}` : ""}</p></div>
             {b.colors?.palette?.length > 0 && <div className="swatches">{b.colors.palette.slice(0, 5).map((c, i) => <span key={i} style={{ background: c.hex }} title={c.hex} />)}</div>}
           </div>
           {data.audit && <div className="score-row"><span className="score">{data.audit.score}<small>/100</small></span><span className="score-label">Homepage audit score, from the checks below.</span></div>}
           {data.screenshot && <><h3>Your homepage today</h3><img className="shot" src={data.screenshot} alt="Your homepage screenshot" /></>}
-          {data.audit && <><h3>Audit checks</h3><ul className="audit">{data.audit.checks.map((c,i)=>(<li key={i}><span className={`mark ${c.pass?"pass":"fail"}`} aria-hidden="true">{c.pass?"✓":"✕"}</span><span><span className="sr-only">{c.pass?"Pass: ":"Needs work: "}</span><b>{c.label}</b> — {c.detail}</span></li>))}</ul></>}
+          {data.audit && <><h3>Audit checks</h3><ul className="audit">{data.audit.checks.map((c,i)=>(<li key={i}><span className={`mark ${c.pass?"pass":"fail"}`} aria-hidden="true">{c.pass?<Check size={14} strokeWidth={3} aria-hidden="true"/>:<X size={14} strokeWidth={3} aria-hidden="true"/>}</span><span><span className="sr-only">{c.pass?"Pass: ":"Needs work: "}</span><b>{c.label}</b> — {c.detail}</span></li>))}</ul></>}
           {data.research?.traffic && <><h3>Your traffic today</h3><p>~{Number(data.research.traffic.monthlyVisits||0).toLocaleString()} visits/mo · Global rank #{data.research.traffic.globalRank} · Top country {data.research.traffic.topCountry}{data.research.traffic.topKeywords?.length?` · Top keywords: ${data.research.traffic.topKeywords.join(", ")}`:""}</p></>}
-          {data.research?.news?.length>0 && <><h3>Recent news</h3><ul>{data.research.news.map((n,i)=>(<li key={i}><a href={n.url} target="_blank" rel="noreferrer">{n.title}</a> — {n.source}</li>))}</ul></>}
+          {data.research?.news?.length>0 && <><h3>Recent news</h3><ul>{data.research.news.map((n,i)=>(<li key={i}><a href={n.url} target="_blank" rel="noreferrer">{n.title} <ExternalLink size={13} aria-hidden="true"/></a> — {n.source}</li>))}</ul></>}
           {data.offer && <><h3>What you offer today</h3><p>{data.offer}</p></>}
           {data.proposal?.currentHeadline && <><h3>Current headline</h3><blockquote>{data.proposal.currentHeadline}</blockquote></>}
           <h3>3 improvements we recommend</h3>
@@ -46,12 +47,12 @@ export default function ProposalPage() {
             <div className="suggested">
               <p className="suggested-h">{data.proposal.suggested.headline}</p>
               <p>{data.proposal.suggested.sub}</p>
-              <span className="cta-chip" style={{ background: primary, color: readableOn(primary) }}>{data.proposal.suggested.cta}</span>
+              <a className="cta-chip" href={`mailto:pksharmagh4@gmail.com?subject=${encodeURIComponent(`Redesign call — ${b.domain}`)}&body=${encodeURIComponent(`Hi, I saw the proposal for ${b.domain} and want to book a free redesign call.`)}`} style={{ background: primary, color: readableOn(primary) }}>{data.proposal.suggested.cta}<ArrowRight size={16} aria-hidden="true"/></a>
             </div></>}
         </section>
       </div>
       <div className="proposal-actions no-print">
-        <button className="btn" onClick={() => window.print()}>Print / Save PDF</button>
+        <button className="btn" onClick={() => window.print()}><Printer size={17} aria-hidden="true"/>Print / Save PDF</button>
         <span className="proposal-credit">Proposal generated with <a href="/">PitchPack</a> · Brand data by Context.dev · Research by Mindcase</span>
       </div>
     </main>

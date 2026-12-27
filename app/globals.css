@@ -32,3 +32,5 @@ blockquote{background:#020617;border-left:4px solid #a3e635;padding:16px;border-
 @media print{body{background:#fff;color:#111}nav,.hero,.grid,#pricing,footer,.no-print,.actions{display:none!important}.card{background:#fff;border-color:#ddd;color:#111}.imps p,.brandrow p{color:#444}h3{color:#111}.suggested{background:#fff}.suggested-h{color:#111}blockquote{background:#f5f5f5;color:#111}}
 
 .tier .buy{width:100%;text-align:center;box-sizing:border-box}
+
+.faq{max-width:680px;margin:28px auto;text-align:left}.faq p{color:#94a3b8}.faq b{color:#e2e8f0}

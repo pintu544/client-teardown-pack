@@ -36,8 +36,8 @@ export default function Home() {
     return `${location.origin}/proposal#${btoa(unescape(encodeURIComponent(JSON.stringify(payload))))}`;
   }
   const tiers = [
-    { name: "Starter", plan: "starter", price: 9, unit: "5 proposals", features: ["5 white-label proposal pages", "3 improvements + suggested copy each", "Print / PDF export"] },
-    { name: "Core", plan: "core", price: 39, unit: "20 proposals", hot: true, features: ["20 white-label proposal pages", "Cold-email opener upsell included", "Print / PDF export", "Your studio name on every proposal"] },
+    { name: "Starter", plan: "starter", price: 9, unit: "5 proposals · $1.80 each", features: ["5 white-label proposal pages", "3 improvements + suggested copy each", "Print / PDF export"] },
+    { name: "Core", plan: "core", price: 39, unit: "25 proposals · $1.56 each", hot: true, features: ["25 white-label proposal pages", "Cold-email opener templates included", "Print / PDF export", "Your studio name on every proposal"] },
     { name: "Agency", price: 69, unit: "coming soon", features: ["50+ proposals", "Team seats", "Priority support"] },
   ];
   return (
@@ -101,7 +101,7 @@ export default function Home() {
         <div className="tiers">
           {tiers.map(t => (
             <div key={t.name} className={`card tier ${t.hot ? "hot" : ""}`}>
-              {t.hot && <p className="eyebrow">MOST POPULAR</p>}
+              {t.hot && <p className="eyebrow">SAVE 13% VS STARTER</p>}
               <h3 className="tiername">{t.name}</h3>
               <h2>${t.price} <span>/ {t.unit}</span></h2>
               <ul>{t.features.map(f => <li key={f}>{f}</li>)}</ul>
@@ -110,7 +110,14 @@ export default function Home() {
                 : <button className="buy" disabled={buying === t.plan} onClick={() => buy(t.plan)}>{buying === t.plan ? "Opening secure checkout…" : `Get ${t.name} — $${t.price}`}</button>}
             </div>))}
         </div>
-        <p className="hint center">Secure checkout by Dodo Payments (cards + UPI). Activation by email after payment confirms.</p>
+        <p className="hint center">Checkout by Dodo Payments (cards + UPI), activating now — if checkout is not open yet, email pksharmagh4@gmail.com to reserve at this price, no payment now. Activation by email after payment confirms. One client reply pays for the pack.</p>
+        <div className="faq">
+          <h3>Questions</h3>
+          <p><b>Is the sample really free?</b> Yes — 1 watermarked sample, no login, no card.</p>
+          <p><b>What do I send my prospect?</b> A white-label proposal page link or PDF under your studio name, with their brand, 3 evidence-backed fixes and suggested headline/CTA.</p>
+          <p><b>Subscription?</b> No. One pack, use proposals when you need them.</p>
+          <p><b>How do paid packs activate?</b> By email after Dodo confirms payment. If checkout shows activating, email pksharmagh4@gmail.com and we will reserve your pack.</p>
+        </div>
       </section>
       <footer>Built for Hackmas 2026 · Brand & web data by Context.dev · Free sample is watermarked; paid packs are white-label.</footer>
     </main>

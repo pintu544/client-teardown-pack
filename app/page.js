@@ -27,6 +27,13 @@ export default function Home() {
     io.observe(el); return () => io.disconnect();
   }, []);
   useEffect(() => { document.body.classList.toggle("has-sticky", showSticky); }, [showSticky]);
+  // Back from Dodo checkout restores this page from bfcache with the button
+  // still disabled; reset it whenever the page is shown again.
+  useEffect(() => {
+    const reset = () => setBuying("");
+    window.addEventListener("pageshow", reset);
+    return () => window.removeEventListener("pageshow", reset);
+  }, []);
   async function buy(plan) {
     setBuying(plan); setBuyErr("");
     try {

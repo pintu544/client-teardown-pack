@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, BadgeCheck, Building2, Camera, Check, Copy, ExternalLink, Gauge, Globe, Link2, LoaderCircle, Lock, Mail, Palette, Plus, Printer, Send, Sparkles, Timer, X } from "lucide-react";
+import { encodeProposalPayload } from "../lib/proposal-payload.mjs";
 const LAUNCH_END = new Date("2027-01-10T23:59:00+05:30").getTime();
 function useCountdown(){const [left,setLeft]=useState(null);useEffect(()=>{const tick=()=>setLeft(Math.max(0,LAUNCH_END-Date.now()));tick();const id=setInterval(tick,1000);return()=>clearInterval(id)},[]);if(left===null)return "…";const d=Math.floor(left/86400000),h=Math.floor(left/3600000)%24,m=Math.floor(left/60000)%60,sec=Math.floor(left/1000)%60;return left===0?"ended":`${d}d ${h}h ${m}m ${sec}s`;}
 function Countdown(){const t=useCountdown();return <span className="countdown"><Timer size={15} strokeWidth={2.2} aria-hidden="true"/>Launch price ends in {t} · 10 Jan, 11:59 PM IST</span>}
@@ -66,7 +67,7 @@ export default function Home() {
   function ctaHref(){const c=contact.trim(); if(!c) return null; if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c)) return `mailto:${c}?subject=${encodeURIComponent(`Redesign call — ${b.domain}`)}`; return safeUrl(c)||safeUrl(`https://${c}`);}
   function shareLink() {
     const payload = { brand: b, gaps: data.gaps, offer: data.offer, proposal: data.proposal, mode: data.mode, studio, contact, audit: data.audit, screenshot: data.screenshot, research: data.research };
-    return `${location.origin}/proposal#${btoa(unescape(encodeURIComponent(JSON.stringify(payload))))}`;
+    return `${location.origin}/proposal#${encodeProposalPayload(payload)}`;
   }
   async function copyText(text, key) {
     try { await navigator.clipboard.writeText(text); setCopied(key); setShareFallback(""); }

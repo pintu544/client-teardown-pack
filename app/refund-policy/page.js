@@ -1,4 +1,4 @@
-export const metadata = { title: "Refund policy — PitchPack", description: "How refunds work for PitchPack proposal packs." };
+export const metadata = { title: "Refund policy — PitchPack", description: "How refunds work for PitchPack proposal packs.", alternates: { canonical: "/refund-policy" } };
 
 export default function RefundPolicy() {
   return (

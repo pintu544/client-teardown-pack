@@ -1,4 +1,4 @@
-export const metadata = { title: "Privacy — PitchPack", description: "What PitchPack collects and how it is used." };
+export const metadata = { title: "Privacy — PitchPack", description: "What PitchPack collects and how it is used.", alternates: { canonical: "/privacy" } };
 
 export default function Privacy() {
   return (

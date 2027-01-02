@@ -77,7 +77,7 @@ export default function Home() {
   const tiers = [
     { name: "Starter", plan: "starter", price: 3, unit: "5 proposals · $0.60 each · one-time", features: ["5 proposal pages with your studio name", "3 improvements + suggested copy each", "Print / PDF export"] },
     { name: "Core", plan: "core", price: 9, unit: "25 proposals · $0.36 each · one-time", hot: true, features: ["25 proposal pages with your studio name", "Cold-email opener templates included", "Print / PDF export", "Your studio name on every proposal"] },
-    { name: "Agency", price: 69, unit: "coming soon", features: ["50+ proposals", "Team seats", "Priority support"] },
+    { name: "Agency", price: 69, unit: "Waitlist open · one-time", features: ["50+ proposals", "Team seats", "Priority support"] },
   ];
   const today = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
   return (
@@ -225,7 +225,7 @@ export default function Home() {
         <section className="section" id="compare">
           <h2>Show them, don’t pitch them.</h2>
           <p className="lede">Competitors charge monthly for pitch tools. PitchPack is one-time, evidence-first, and you send it from your own inbox or DM — no new habit for your prospect.</p>
-          <table className="compare"><thead><tr><th></th><th>Manual pitch</th><th>PitchPack</th></tr></thead><tbody>
+          <table className="compare"><thead><tr><th scope="col"><span className="sr-only">Feature</span></th><th scope="col">Manual pitch</th><th scope="col">PitchPack</th></tr></thead><tbody>
             <tr><td>Time per prospect</td><td>Hours of audit + mockup</td><td>Seconds from one domain</td></tr>
             <tr><td>Evidence</td><td>Opinion, generic claims</td><td>Screenshot, audit checks, 3 fixes with evidence</td></tr>
             <tr><td>Cost</td><td>Your unbilled time</td><td>$0.36–$0.60 per proposal, one-time</td></tr>

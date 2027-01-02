@@ -1,4 +1,4 @@
-export const metadata = { title: "Terms — PitchPack", description: "Terms for using PitchPack proposal packs." };
+export const metadata = { title: "Terms — PitchPack", description: "Terms for using PitchPack proposal packs.", alternates: { canonical: "/terms" } };
 
 export default function Terms() {
   return (

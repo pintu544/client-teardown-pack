@@ -60,3 +60,43 @@ test("Open proposal: button window.location, no anchor about:blank regression", 
   assert.match(btn[0], /window\.location\.href = proposalPath\(\)/);
   assert.doesNotMatch(src, /<a[^>]*>Open proposal page/);
 });
+
+test("slim payload drops bloat, globalRank object cannot crash render", async () => {
+  const { slimProposalPayload } = await import("../lib/proposal-payload.mjs");
+  const data = { mode:"live", offer:"x".repeat(2000), screenshot:"https://x/y.png",
+    brand:{domain:"a.com",name:"A",employees:{n:999},links:{pricing:"https://a.com/p"},socials:{x:"https://x.com/a"},description:"d".repeat(2000),colors:{primary:"#174c3c",palette:[{hex:"#174c3c"}]},industries:[{industry:"Food"}]},
+    audit:{score:63,checks:[]}, proposal:{improvements:[],suggested:{headline:"H"}},
+    research:{traffic:{monthlyVisits:10,globalRank:{rank:5}},news:Array(9).fill({title:"N",source:"S",url:"https://n"})}, gaps:["g"], excerpt:"e".repeat(5000) };
+  const slim = slimProposalPayload(data, "Studio", "a@b.com");
+  assert.equal(slim.brand.employees, undefined);
+  assert.equal(slim.gaps, undefined);
+  assert.ok(slim.offer.length <= 600);
+  assert.equal(slim.research.news.length, 5);
+  assert.ok(encodeProposalPayload(slim).length < encodeProposalPayload(data).length / 2);
+  const n = normalizeProposal(decodeProposalPayload(encodeProposalPayload(slim)));
+  assert.equal(n.research.traffic.globalRank, null);
+  assert.equal(n.brand.domain, "a.com");
+});
+
+test("copy: tax note, demo policy, evidence honesty present; stale claims gone", async () => {
+  const fs = await import("node:fs/promises");
+  const read = (p) => fs.readFile(new URL(p, import.meta.url), "utf8");
+  const [home, terms, privacy, refund, teardown] = await Promise.all([
+    read("../app/page.js"), read("../app/terms/page.js"), read("../app/privacy/page.js"),
+    read("../app/refund-policy/page.js"), read("../lib/teardown.mjs")]);
+  assert.match(home, /Prices are in USD before tax/);
+  assert.match(home, /tax-inclusive total is shown before you pay/);
+  assert.match(terms, /before tax; Dodo Payments calculates GST/);
+  assert.match(home, /Illustrative preview/);
+  assert.match(terms, /rate limits to prevent abuse/);
+  assert.match(terms, /no watermark/);
+  assert.match(privacy, /embedded in the shareable proposal link/);
+  assert.match(refund, /any tax Dodo collected/);
+  assert.match(teardown, /No specific measured finding/);
+  for (const src of [home, terms]) {
+    assert.doesNotMatch(src, /evidence-backed fixes/);
+    assert.doesNotMatch(src, /it is watermarked/);
+    assert.doesNotMatch(src, /1 free sample/);
+  }
+  assert.doesNotMatch(teardown, /Baseline audit check/);
+});

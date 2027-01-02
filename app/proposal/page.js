@@ -50,9 +50,9 @@ export default function ProposalPage() {
           {data.research?.news?.length>0 && <><h3>Recent news</h3><ul>{data.research.news.map((n,i)=>(<li key={i}><a href={safeUrl(n.url) || "#"} target="_blank" rel="noreferrer">{n.title} <ExternalLink size={13} aria-hidden="true"/></a> — {n.source}</li>))}</ul></>}
           {data.offer && <><h3>What you offer today</h3><p>{data.offer}</p></>}
           {data.proposal?.currentHeadline && <><h3>Current headline</h3><blockquote>{data.proposal.currentHeadline}</blockquote></>}
-          <h3>3 improvements we recommend</h3>
+          <h3>{(data.proposal?.improvements || []).length} improvements we recommend</h3>
           <ol className="imps">{(data.proposal?.improvements || []).map((im, i) => (
-            <li key={i}><span className="num">{i+1}</span><div><b>{im.title}</b><p>{im.why}</p><p className="evidence">Evidence: {im.evidence}</p></div></li>))}
+            <li key={i}><span className="num">{i+1}</span><div><b>{im.title}</b><p>{im.why}</p><p className="evidence">{im.evidence?.startsWith("No specific measured") ? im.evidence : `Evidence: ${im.evidence}`}</p></div></li>))}
           </ol>
           {data.proposal?.suggested && <>
             <h3>Suggested new headline &amp; CTA</h3>

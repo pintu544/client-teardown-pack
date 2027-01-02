@@ -196,7 +196,7 @@ export default function Home() {
               </div>))}
           </div>
           {buyErr && <p className="err" role="alert">{buyErr}</p>}
-          <p className="dodo-note">Checkout by Dodo Payments (cards + UPI), activating now — if checkout is not open yet, email <a href="mailto:pksharmagh4@gmail.com">pksharmagh4@gmail.com</a> to reserve at this price, no payment now. Activation by email after payment confirms.</p>
+          <p className="dodo-note">Checkout by Dodo Payments (cards + UPI) is live. Launch prices — Starter $3 / Core $9 — run until 10 Jan 2027, 11:59 PM IST. Activation by email after payment confirms. Questions: <a href="mailto:pksharmagh4@gmail.com">pksharmagh4@gmail.com</a>.</p>
         </section>
 
         <section className="section" id="faq">
@@ -205,14 +205,14 @@ export default function Home() {
             <details><summary><span>Is the sample really free?</span><Plus size={20} className="faq-icon" aria-hidden="true"/></summary><p>Yes — one watermarked sample, no login, no card. Paid packs remove the watermark and put your studio name on every proposal.</p></details>
             <details><summary><span>What do I send my prospect?</span><Plus size={20} className="faq-icon" aria-hidden="true"/></summary><p>A white-label proposal page link or PDF under your studio name, with their brand, three evidence-backed fixes and a suggested headline and CTA.</p></details>
             <details><summary><span>Is it a subscription?</span><Plus size={20} className="faq-icon" aria-hidden="true"/></summary><p>No. One pack, use proposals when you need them.</p></details>
-            <details><summary><span>How do paid packs activate?</span><Plus size={20} className="faq-icon" aria-hidden="true"/></summary><p>By email after Dodo Payments confirms payment. If checkout shows as activating, email pksharmagh4@gmail.com and we will reserve your pack at the launch price.</p></details>
+            <details><summary><span>How do paid packs activate?</span><Plus size={20} className="faq-icon" aria-hidden="true"/></summary><p>By email after Dodo Payments confirms payment. Checkout is live — launch prices Starter $3 / Core $9 run until 10 Jan 2027, 11:59 PM IST. If checkout fails, email pksharmagh4@gmail.com and we will help you buy at the launch price.</p></details>
           </div>
         </section>
       </div>
 
       <footer><div className="shell footer-in">
         <span><b style={{color:"var(--ink)"}}>PitchPack</b> · Free sample is watermarked; paid packs are white-label.</span>
-        <span>Brand &amp; web data by Context.dev · Research by Mindcase · <a href="mailto:pksharmagh4@gmail.com">pksharmagh4@gmail.com</a></span>
+        <span>Brand &amp; web data by Context.dev · Research by Mindcase · <a href="mailto:pksharmagh4@gmail.com">pksharmagh4@gmail.com</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/refund-policy">Refund policy</a></span>
       </div></footer>
 
       {showSticky && <button type="button" className="btn stickycta" onClick={()=>{window.scrollTo({top:0,behavior:"smooth"});setTimeout(()=>domainRef.current?.focus({preventScroll:true}),450);}}>Get my free sample proposal<ArrowRight size={18} aria-hidden="true"/></button>}

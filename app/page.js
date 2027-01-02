@@ -65,10 +65,11 @@ export default function Home() {
   const logo = safeUrl(b?.logo?.light?.url || b?.icon?.light?.url || b?.favicon?.url);
   const primary = b?.colors?.primary || b?.colors?.palette?.[0]?.hex || "#174c3c";
   function ctaHref(){const c=contact.trim(); if(!c) return null; if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c)) return `mailto:${c}?subject=${encodeURIComponent(`Redesign call — ${b.domain}`)}`; return safeUrl(c)||safeUrl(`https://${c}`);}
-  function shareLink() {
+  function proposalPath() {
     const payload = { brand: b, gaps: data.gaps, offer: data.offer, proposal: data.proposal, mode: data.mode, studio, contact, audit: data.audit, screenshot: data.screenshot, research: data.research };
-    return `${location.origin}/proposal#${encodeProposalPayload(payload)}`;
+    return `/proposal#${encodeProposalPayload(payload)}`;
   }
+  function shareLink() { return `${location.origin}${proposalPath()}`; }
   async function copyText(text, key) {
     try { await navigator.clipboard.writeText(text); setCopied(key); setShareFallback(""); }
     catch { if (key === "link") setShareFallback(text); setCopied(""); }
@@ -192,7 +193,9 @@ export default function Home() {
             </div>
             <div className="toolbar">
               <button className="btn" onClick={() => copyText(shareLink(), "link")}>{copied === "link" ? <><Check size={17} aria-hidden="true"/>Share link copied</> : <><Copy size={17} aria-hidden="true"/>Copy shareable proposal link</>}</button>
-              <a className="btn btn-ghost" href={shareLink()} target="_blank" rel="noreferrer">Open proposal page <ExternalLink size={16} aria-hidden="true"/></a>
+              {/* Same-tab relative href: target="_blank" opened an about:blank tab
+                  that never navigated in some browsers/webviews. */}
+              <a className="btn btn-ghost" href={proposalPath()}>Open proposal page <ExternalLink size={16} aria-hidden="true"/></a>
               <button className="btn btn-ghost" onClick={() => window.print()}><Printer size={17} aria-hidden="true"/>Print / PDF</button>
             </div>
             {shareFallback && <div className="share-fallback"><label className="sr-only" htmlFor="share-url">Shareable proposal link</label><input id="share-url" readOnly value={shareFallback} onFocus={e=>e.target.select()} /></div>}

@@ -193,9 +193,9 @@ export default function Home() {
             </div>
             <div className="toolbar">
               <button className="btn" onClick={() => copyText(shareLink(), "link")}>{copied === "link" ? <><Check size={17} aria-hidden="true"/>Share link copied</> : <><Copy size={17} aria-hidden="true"/>Copy shareable proposal link</>}</button>
-              {/* Same-tab relative href: target="_blank" opened an about:blank tab
-                  that never navigated in some browsers/webviews. */}
-              <a className="btn btn-ghost" href={proposalPath()}>Open proposal page <ExternalLink size={16} aria-hidden="true"/></a>
+              {/* Button + window.location: anchor clicks (even same-tab) were
+                  intercepted by browser automation/webviews into about:blank. */}
+              <button type="button" className="btn btn-ghost" onClick={() => { window.location.href = proposalPath(); }}>Open proposal page <ExternalLink size={16} aria-hidden="true"/></button>
               <button className="btn btn-ghost" onClick={() => window.print()}><Printer size={17} aria-hidden="true"/>Print / PDF</button>
             </div>
             {shareFallback && <div className="share-fallback"><label className="sr-only" htmlFor="share-url">Shareable proposal link</label><input id="share-url" readOnly value={shareFallback} onFocus={e=>e.target.select()} /></div>}

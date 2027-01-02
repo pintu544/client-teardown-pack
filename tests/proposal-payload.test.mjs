@@ -53,10 +53,10 @@ test("normalize: empty payload still renders a shell", () => {
   assert.equal(n.audit, null);
 });
 
-test("Open proposal: same-tab relative href, no target=_blank about:blank regression", async () => {
+test("Open proposal: button window.location, no anchor about:blank regression", async () => {
   const src = await (await import("node:fs/promises")).readFile(new URL("../app/page.js", import.meta.url), "utf8");
-  const anchor = src.match(/<a[^>]*>Open proposal page/);
-  assert.ok(anchor, "Open proposal anchor exists");
-  assert.match(anchor[0], /href=\{proposalPath\(\)\}/);
-  assert.doesNotMatch(anchor[0], /target=/);
+  const btn = src.match(/<button[\s\S]*?Open proposal page/);
+  assert.ok(btn, "Open proposal button exists");
+  assert.match(btn[0], /window\.location\.href = proposalPath\(\)/);
+  assert.doesNotMatch(src, /<a[^>]*>Open proposal page/);
 });

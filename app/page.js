@@ -1,14 +1,16 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, BadgeCheck, Building2, Camera, Check, Copy, ExternalLink, FileText, Gauge, Globe, Link2, LoaderCircle, Lock, Mail, Palette, Plus, Printer, Send, Sparkles, Timer, X } from "lucide-react";
+import { ArrowRight, BadgeCheck, Building2, Camera, Check, Copy, ExternalLink, Gauge, Globe, Link2, LoaderCircle, Lock, Mail, Palette, Plus, Printer, Send, Sparkles, Timer, X } from "lucide-react";
 const LAUNCH_END = new Date("2027-01-03T23:59:00+05:30").getTime();
 function useCountdown(){const [left,setLeft]=useState(null);useEffect(()=>{const tick=()=>setLeft(Math.max(0,LAUNCH_END-Date.now()));tick();const id=setInterval(tick,1000);return()=>clearInterval(id)},[]);if(left===null)return "…";const d=Math.floor(left/86400000),h=Math.floor(left/3600000)%24,m=Math.floor(left/60000)%60,sec=Math.floor(left/1000)%60;return left===0?"ended":`${d}d ${h}h ${m}m ${sec}s`;}
 function Countdown(){const t=useCountdown();return <span className="countdown"><Timer size={15} strokeWidth={2.2} aria-hidden="true"/>Launch price ends in {t} · 3 Jan, 11:59 PM IST</span>}
 const mail = (tier, price) => `mailto:pksharmagh4@gmail.com?subject=${encodeURIComponent(`Website Pitch Pack ${tier} $${price}`)}`;
+function safeUrl(v){try{const u=new URL(String(v||"").trim());return u.protocol==="https:"||u.protocol==="http:"?u.href:null;}catch{return null;}}
 function readableOn(hex){const m=/^#?([0-9a-f]{6})$/i.exec(hex||"");if(!m)return "#fff";const n=parseInt(m[1],16),r=(n>>16)&255,g=(n>>8)&255,b=n&255;const lum=(0.2126*r+0.7152*g+0.0722*b)/255;return lum>0.62?"#1b1813":"#fff";}
 export default function Home() {
   const [domain, setDomain] = useState("");
   const [studio, setStudio] = useState("");
+  const [contact, setContact] = useState("");
   const [data, setData] = useState(null);
   const [err, setErr] = useState("");
   const [buyErr, setBuyErr] = useState("");
@@ -17,6 +19,9 @@ export default function Home() {
   const [shareFallback, setShareFallback] = useState("");
   const [buying, setBuying] = useState("");
   const [step, setStep] = useState(0);
+  const [tip, setTip] = useState(0);
+  const TIPS=["Tip: send the sample link in your first cold DM — a fix beats a pitch.","Tip: proposals use the prospect's own brand colours, so it feels made for them.","Tip: the audit only shows checks we could verify — never wrong fails.","Tip: add your studio name and the share link carries your branding.","Tip: screenshot + 3 evidence-backed fixes is the whole pitch. Keep it short."];
+  useEffect(()=>{if(!loading)return;setTip(0);const id=setInterval(()=>setTip(t=>(t+1)%TIPS.length),3500);return()=>clearInterval(id);},[loading]);
   const [showSticky, setShowSticky] = useState(false);
   const resultRef = useRef(null);
   const heroFormRef = useRef(null);
@@ -49,10 +54,11 @@ export default function Home() {
     timers.forEach(clearTimeout); setLoading(false); setStep(0);
   }
   const b = data?.brand;
-  const logo = b?.logo?.light?.url || b?.icon?.light?.url || b?.favicon?.url;
+  const logo = safeUrl(b?.logo?.light?.url || b?.icon?.light?.url || b?.favicon?.url);
   const primary = b?.colors?.primary || b?.colors?.palette?.[0]?.hex || "#174c3c";
+  function ctaHref(){const c=contact.trim(); if(!c) return null; if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c)) return `mailto:${c}?subject=${encodeURIComponent(`Redesign call — ${b.domain}`)}`; return safeUrl(c)||safeUrl(`https://${c}`);}
   function shareLink() {
-    const payload = { brand: b, gaps: data.gaps, offer: data.offer, proposal: data.proposal, mode: data.mode, studio, audit: data.audit, screenshot: data.screenshot, research: data.research };
+    const payload = { brand: b, gaps: data.gaps, offer: data.offer, proposal: data.proposal, mode: data.mode, studio, contact, audit: data.audit, screenshot: data.screenshot, research: data.research };
     return `${location.origin}/proposal#${btoa(unescape(encodeURIComponent(JSON.stringify(payload))))}`;
   }
   async function copyText(text, key) {
@@ -60,15 +66,15 @@ export default function Home() {
     catch { if (key === "link") setShareFallback(text); setCopied(""); }
   }
   const tiers = [
-    { name: "Starter", plan: "starter", price: 3, was: 9, unit: "5 proposals · $0.60 each · one-time", features: ["5 white-label proposal pages", "3 improvements + suggested copy each", "Print / PDF export"] },
-    { name: "Core", plan: "core", price: 9, was: 39, unit: "25 proposals · $0.36 each · one-time", hot: true, features: ["25 white-label proposal pages", "Cold-email opener templates included", "Print / PDF export", "Your studio name on every proposal"] },
+    { name: "Starter", plan: "starter", price: 3, unit: "5 proposals · $0.60 each · one-time", features: ["5 proposal pages with your studio name", "3 improvements + suggested copy each", "Print / PDF export"] },
+    { name: "Core", plan: "core", price: 9, unit: "25 proposals · $0.36 each · one-time", hot: true, features: ["25 proposal pages with your studio name", "Cold-email opener templates included", "Print / PDF export", "Your studio name on every proposal"] },
     { name: "Agency", price: 69, unit: "coming soon", features: ["50+ proposals", "Team seats", "Priority support"] },
   ];
   const today = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
   return (
     <main id="top">
       <header className="nav"><div className="shell nav-in">
-        <a className="wordmark" href="#top"><span className="logo-mark" aria-hidden="true"><FileText size={18} strokeWidth={2.2}/></span>PitchPack</a>
+        <a className="wordmark" href="#top"><span className="logo-mark" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#174c3c"/><path d="M22 48V16h13.5a11 11 0 0 1 0 22H22" fill="none" stroke="#f6f2e9" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/><circle cx="46" cy="46" r="5" fill="#e9b44c"/></svg></span>PitchPack</a>
         <nav className="nav-links" aria-label="Page">
           <a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a>
           <a className="btn btn-small" href="#top" onClick={(e)=>{e.preventDefault();window.scrollTo({top:0,behavior:"smooth"});domainRef.current?.focus({preventScroll:true});}}>Free sample</a>
@@ -90,13 +96,29 @@ export default function Home() {
                 <label htmlFor="studio">Your studio name <span>(optional — appears on the proposal)</span></label>
                 <input id="studio" value={studio} onChange={e => setStudio(e.target.value)} placeholder="e.g. Studio North" autoComplete="organization" />
               </div>
+              <div className="field">
+                <label htmlFor="contact">Your email or booking link <span>(prospect CTA goes to you)</span></label>
+                <input id="contact" value={contact} onChange={e => setContact(e.target.value)} placeholder="you@studio.com or calendly.com/you" autoComplete="email" />
+              </div>
               <button className="btn" disabled={loading} aria-live="polite">{loading ? <><LoaderCircle size={18} className="spin" aria-hidden="true"/>Building your proposal…</> : <>Get my free sample proposal<ArrowRight size={18} aria-hidden="true"/></>}</button>
             </form>
             {err && <p className="err" role="alert">{err}</p>}
             <p className="trust" id="trust-line"><span><BadgeCheck size={16} aria-hidden="true"/>1 free sample</span><span><Lock size={16} aria-hidden="true"/>No login, no card</span><span><Link2 size={16} aria-hidden="true"/>Shareable link + PDF</span></p>
             <Countdown/>
             <div className="demochips"><span>No prospect handy? Try a live demo:</span>{["sleepyowl.co","thewholetruthfoods.com","nicobar.com"].map(d=>(<button key={d} type="button" className="chip" disabled={loading} onClick={(e)=>run(e,d)}><Globe size={14} aria-hidden="true"/>{d}</button>))}</div>
-            {loading && <div className="progress" role="status" aria-label="Building proposal"><span className={step>=1?"on":""}><b>01</b><Palette size={16} aria-hidden="true"/> Reading brand</span><span className={step>=2?"on":""}><b>02</b><Camera size={16} aria-hidden="true"/> Screenshot + audit</span><span className={step>=3?"on":""}><b>03</b><Sparkles size={16} aria-hidden="true"/> Writing proposal</span></div>}
+            {loading && <div className="loader" role="status" aria-live="polite" aria-label="Building your sample proposal">
+              <div className="loader-head"><LoaderCircle size={20} className="spin" aria-hidden="true"/><strong>{["","Reading the brand…","Screenshot + homepage audit…","Writing your proposal…"][step]||"Building…"}</strong><span className="loader-domain">{domain}</span></div>
+              <div className="loader-bar" aria-hidden="true"><i style={{width:`${Math.max(step,1)/3*100}%`}}/></div>
+              <ol className="loader-steps">
+                {[[Palette,"Reading brand"],[Camera,"Screenshot + audit"],[Sparkles,"Writing proposal"]].map(([Icon,label],i)=>(
+                  <li key={label} className={step>i+1?"done":step===i+1?"active":""}>
+                    {step>i+1?<Check size={16} aria-hidden="true"/>:step===i+1?<LoaderCircle size={16} className="spin" aria-hidden="true"/>:<Icon size={16} aria-hidden="true"/>}
+                    <span>{label}</span><b>0{i+1}</b>
+                  </li>))}
+              </ol>
+              <div className="loader-skeleton" aria-hidden="true"><i className="sk sk-title"/><i className="sk sk-line"/><i className="sk sk-line short"/><i className="sk sk-card"/></div>
+              <p className="loader-tip" key={tip} aria-live="off">{TIPS[tip]}</p><p className="loader-note">Checking the real homepage first — if we cannot verify it, we will say so instead of showing a wrong sample.</p>
+            </div>}
           </div>
 
           <div><div className="sheet-wrap">
@@ -111,7 +133,7 @@ export default function Home() {
                 <li><span className="num">1</span><div><b>One clear headline + CTA above the fold</b><p>Visitors should know the offer in five seconds.</p></div></li>
                 <li><span className="num">2</span><div><b>Compress the 910 KB homepage</b><p>Load faster, keep more of the traffic they already get.</p></div></li>
               </ol>
-              <a className="cta-chip" href="mailto:pksharmagh4@gmail.com?subject=Book%20a%20free%20redesign%20call" style={{background:"#174c3c",color:"#fff"}}>Book a free redesign call<ArrowRight size={16} aria-hidden="true"/></a>
+              <span className="cta-chip" style={{background:"#174c3c",color:"#fff"}}>Book a free redesign call<ArrowRight size={16} aria-hidden="true"/></span>
             </div>
           </div>
           <p className="sheet-caption">What your prospect opens: their brand, your studio name, three specific fixes.</p>
@@ -130,10 +152,12 @@ export default function Home() {
                   <div><h2>{b.name || b.domain}</h2><p>{b.domain}{b.industries?.[0] ? ` · ${b.industries[0].industry}` : ""}</p></div>
                   {b.colors?.palette?.length > 0 && <div className="swatches">{b.colors.palette.slice(0, 5).map((c, i) => <span key={i} style={{ background: c.hex }} title={c.hex} />)}</div>}
                 </div>
-                {data.audit && <div className="score-row"><span className="score">{data.audit.score}<small>/100</small></span><span className="score-label">Homepage audit score, from the checks below.</span></div>}
-                {data.screenshot && <><h3>Their homepage today</h3><img className="shot" src={data.screenshot} alt="Prospect homepage screenshot" width="1200" height="800" loading="lazy" /></>}
-                {data.audit && <><h3>Audit checks</h3><ul className="audit">{data.audit.checks.map((c,i)=>(<li key={i}><span className={`mark ${c.pass?"pass":"fail"}`} aria-hidden="true">{c.pass?<Check size={14} strokeWidth={3} aria-hidden="true"/>:<X size={14} strokeWidth={3} aria-hidden="true"/>}</span><span><span className="sr-only">{c.pass?"Pass: ":"Needs work: "}</span><b>{c.label}</b> — {c.detail}</span></li>))}</ul></>}
-                {data.research && <><h3>Prospect research</h3>{data.research.traffic && <p>~{Number(data.research.traffic.monthlyVisits||0).toLocaleString()} visits/mo · Global rank #{data.research.traffic.globalRank} · Top country {data.research.traffic.topCountry} · {data.research.traffic.pagesPerVisit?.toFixed?.(1)} pages/visit{data.research.traffic.topKeywords?.length?` · Top keywords: ${data.research.traffic.topKeywords.join(", ")}`:""}</p>}{data.research.news?.length>0 && <ul>{data.research.news.map((n,i)=>(<li key={i}><a href={n.url} target="_blank" rel="noreferrer">{n.title}</a> — {n.source}</li>))}</ul>}</>}
+                {data.audit && !data.audit.inconclusive && <div className="score-row"><span className="score">{data.audit.score}<small>/100</small></span><span className="score-label">Homepage audit score, from the checks below.</span></div>}
+                {safeUrl(data.screenshot) && <><h3>Their homepage today</h3><img className="shot" src={safeUrl(data.screenshot)} alt="Prospect homepage screenshot" width="1200" height="800" loading="lazy" /></>}
+                {data.audit?.inconclusive && <p className="score-label">{data.audit.note}</p>}
+                {data.audit?.partial && <p className="score-label">{data.audit.note}</p>}
+                {data.audit && !data.audit.inconclusive && <><h3>Audit checks</h3><ul className="audit">{data.audit.checks.map((c,i)=>(<li key={i}><span className={`mark ${c.pass===null?"unmeasured":c.pass?"pass":"fail"}`} aria-hidden="true">{c.pass===null?"?":c.pass?<Check size={14} strokeWidth={3} aria-hidden="true"/>:<X size={14} strokeWidth={3} aria-hidden="true"/>}</span><span><span className="sr-only">{c.pass===null?"Not measured: ":c.pass?"Pass: ":"Needs work: "}</span><b>{c.label}</b> — {c.detail}</span></li>))}</ul></>}
+                {data.research && <><h3>Prospect research</h3>{data.research.traffic && <p>~{Number(data.research.traffic.monthlyVisits||0).toLocaleString()} visits/mo · Global rank #{data.research.traffic.globalRank} · Top country {data.research.traffic.topCountry} · {data.research.traffic.pagesPerVisit?.toFixed?.(1)} pages/visit{data.research.traffic.topKeywords?.length?` · Top keywords: ${data.research.traffic.topKeywords.join(", ")}`:""}</p>}{data.research.news?.length>0 && <ul>{data.research.news.map((n,i)=>(<li key={i}><a href={safeUrl(n.url) || "#"} target="_blank" rel="noreferrer">{n.title}</a> — {n.source}</li>))}</ul>}</>}
                 {data.offer && <><h3>What they offer today</h3><p>{data.offer}</p></>}
                 {data.proposal?.currentHeadline && <><h3>Current headline</h3><blockquote>{data.proposal.currentHeadline}</blockquote></>}
                 <h3>3 improvements we recommend</h3>
@@ -144,7 +168,12 @@ export default function Home() {
                 <div className="suggested">
                   <p className="suggested-h">{data.proposal.suggested.headline}</p>
                   <p>{data.proposal.suggested.sub}</p>
-                  <a className="cta-chip" href={`mailto:pksharmagh4@gmail.com?subject=${encodeURIComponent(`Redesign call — ${b.domain}`)}&body=${encodeURIComponent(`Hi, I saw the proposal for ${b.domain} and want to book a free redesign call.`)}`} style={{ background: primary, color: readableOn(primary) }}>{data.proposal.suggested.cta}<ArrowRight size={16} aria-hidden="true"/></a>
+                  {ctaHref() ? <a className="cta-chip" href={ctaHref()} style={{ background: primary, color: readableOn(primary) }}>{data.proposal.suggested.cta}<ArrowRight size={16} aria-hidden="true"/></a> : <span className="cta-chip" style={{ background: primary, color: readableOn(primary), opacity:.75 }} title="Add your email or booking link above">{data.proposal.suggested.cta} — add your contact above</span>}
+                </div>
+                <h3>Before → after hero</h3>
+                <div className="ba-grid">
+                  <div className="ba-card"><span>Before</span><p className="ba-h">{data.proposal.currentHeadline || b.name || b.domain}</p><p>{b.domain}</p></div>
+                  <div className="ba-card after" style={{borderColor:primary}}><span>After</span><p className="ba-h">{data.proposal.suggested.headline}</p><p>{data.proposal.suggested.sub}</p><span className="cta-chip" style={{background:primary,color:readableOn(primary)}}>{data.proposal.suggested.cta}</span></div>
                 </div>
                 {(b.links?.pricing || Object.keys(b.socials || {}).length > 0) && <>
                   <h3>Signals checked</h3><p className="links">
@@ -164,6 +193,10 @@ export default function Home() {
               <p>Included with the Core pack — paste it above your proposal link so the first line already sounds like you did the homework.</p>
               <blockquote>{data.opener}</blockquote>
               <button className="btn btn-ghost" onClick={() => copyText(data.opener, "opener")}>{copied === "opener" ? <><Check size={17} aria-hidden="true"/>Copied</> : <><Copy size={17} aria-hidden="true"/>Copy opener</>}</button>
+              <div className="kit-grid">
+                <div className="kit-card"><h3>Short DM</h3><blockquote>{`Hi — I looked at ${b.domain} and found 3 quick homepage fixes. I made a short proposal with evidence: ${shareLink()}`}</blockquote><button className="btn btn-ghost" onClick={() => copyText(`Hi — I looked at ${b.domain} and found 3 quick homepage fixes. I made a short proposal with evidence: ${shareLink()}`, "dm")}>{copied === "dm" ? "Copied" : "Copy DM"}</button></div>
+                <div className="kit-card"><h3>Follow-up</h3><blockquote>{`Just floating this up — the ${b.name || b.domain} proposal is still here if useful: ${shareLink()}`}</blockquote><button className="btn btn-ghost" onClick={() => copyText(`Just floating this up — the ${b.name || b.domain} proposal is still here if useful: ${shareLink()}`, "follow")}>{copied === "follow" ? "Copied" : "Copy follow-up"}</button></div>
+              </div>
             </div>
           </section>
         )}
@@ -174,7 +207,22 @@ export default function Home() {
           <div className="steps">
             <div className="step"><span className="step-icon"><Globe size={24} aria-hidden="true"/><small>1</small></span><h3>Paste a prospect</h3><p>Any local business or company domain you want as a client.</p></div>
             <div className="step"><span className="step-icon"><Gauge size={24} aria-hidden="true"/><small>2</small></span><h3>Get the proposal</h3><p>Their brand, screenshot and audit, three fixes with evidence, new headline and CTA — in seconds.</p></div>
-            <div className="step"><span className="step-icon"><Send size={24} aria-hidden="true"/><small>3</small></span><h3>Send under your name</h3><p>A shareable white-label page or PDF with your studio name on it. No PitchPack branding in front of your prospect.</p></div>
+            <div className="step"><span className="step-icon"><Send size={24} aria-hidden="true"/><small>3</small></span><h3>Send under your name</h3><p>A shareable page or PDF with your studio name and your contact CTA on it.</p></div>
+          </div>
+        </section>
+
+        <section className="section" id="compare">
+          <h2>Show them, don’t pitch them.</h2>
+          <p className="lede">Competitors charge monthly for pitch tools. PitchPack is one-time, evidence-first, and you send it from your own inbox or DM — no new habit for your prospect.</p>
+          <table className="compare"><thead><tr><th></th><th>Manual pitch</th><th>PitchPack</th></tr></thead><tbody>
+            <tr><td>Time per prospect</td><td>Hours of audit + mockup</td><td>Seconds from one domain</td></tr>
+            <tr><td>Evidence</td><td>Opinion, generic claims</td><td>Screenshot, audit checks, 3 fixes with evidence</td></tr>
+            <tr><td>Cost</td><td>Your unbilled time</td><td>$0.36–$0.60 per proposal, one-time</td></tr>
+            <tr><td>Send</td><td>PDF attachment</td><td>Shareable link + PDF + DM/email opener</td></tr>
+          </tbody></table>
+          <div className="audience-grid">
+            <div className="audience-card"><BadgeCheck size={24} aria-hidden="true"/><h3>For freelancers</h3><p>Your first clients don’t need a portfolio. Send their own homepage, fixed.</p><ul><li><Check size={17}/>Free sample, no account</li><li><Check size={17}/>Your studio name on the proposal</li><li><Check size={17}/>DM opener ready to copy</li></ul></div>
+            <div className="audience-card"><Building2 size={24} aria-hidden="true"/><h3>For small agencies</h3><p>Every prospect gets the same evidence standard, without a designer-day per pitch.</p><ul><li><Check size={17}/>25 proposals in Core pack</li><li><Check size={17}/>Consistent audit + fixes</li><li><Check size={17}/>No subscription, credits don’t expire monthly</li></ul></div>
           </div>
         </section>
 
@@ -185,7 +233,7 @@ export default function Home() {
           <div className="tiers">
             {tiers.map(t => (
               <div key={t.name} className={`tier ${t.hot ? "hot" : ""}`}>
-                {t.hot && <span className="tag">Most picked</span>}
+                {t.hot && <span className="tag">Best value</span>}
                 <h3 className="tiername">{t.name}</h3>
                 <div className="price-row"><span className="price">${t.price}</span>{t.was && <span className="was">was <s>${t.was}</s></span>}</div>
                 <p className="unit">{t.unit}</p>
@@ -196,23 +244,25 @@ export default function Home() {
               </div>))}
           </div>
           {buyErr && <p className="err" role="alert">{buyErr}</p>}
-          <p className="dodo-note">Checkout by Dodo Payments (cards + UPI), activating now — if checkout is not open yet, email <a href="mailto:pksharmagh4@gmail.com">pksharmagh4@gmail.com</a> to reserve at this price, no payment now. Activation by email after payment confirms.</p>
+          <p className="dodo-note">Checkout by Dodo Payments (cards + UPI). Activation by email after payment confirms, normally within 24 hours.</p>
         </section>
 
         <section className="section" id="faq">
           <h2>Questions</h2>
           <div className="faq">
-            <details><summary><span>Is the sample really free?</span><Plus size={20} className="faq-icon" aria-hidden="true"/></summary><p>Yes — one watermarked sample, no login, no card. Paid packs remove the watermark and put your studio name on every proposal.</p></details>
-            <details><summary><span>What do I send my prospect?</span><Plus size={20} className="faq-icon" aria-hidden="true"/></summary><p>A white-label proposal page link or PDF under your studio name, with their brand, three evidence-backed fixes and a suggested headline and CTA.</p></details>
+            <details><summary><span>Is the sample really free?</span><Plus size={20} className="faq-icon" aria-hidden="true"/></summary><p>Yes — free sample, no login, no card. It carries a small PitchPack credit; your studio name and contact appear on the proposal.</p></details>
+            <details><summary><span>What do I send my prospect?</span><Plus size={20} className="faq-icon" aria-hidden="true"/></summary><p>A proposal page link or PDF under your studio name, with their brand, three evidence-backed fixes and a suggested headline and CTA.</p></details>
             <details><summary><span>Is it a subscription?</span><Plus size={20} className="faq-icon" aria-hidden="true"/></summary><p>No. One pack, use proposals when you need them.</p></details>
-            <details><summary><span>How do paid packs activate?</span><Plus size={20} className="faq-icon" aria-hidden="true"/></summary><p>By email after Dodo Payments confirms payment. If checkout shows as activating, email pksharmagh4@gmail.com and we will reserve your pack at the launch price.</p></details>
+            <details><summary><span>How do paid packs activate?</span><Plus size={20} className="faq-icon" aria-hidden="true"/></summary><p>By email after Dodo Payments confirms payment, normally within 24 hours. Check spam; if missing, email pksharmagh4@gmail.com.</p></details>
+            <details><summary><span>Do you send it for me?</span><Plus size={20} className="faq-icon" aria-hidden="true"/></summary><p>No — you send from your own inbox or DM, so replies come to you. We give you the link, PDF and opener copy.</p></details>
+            <details><summary><span>What if the audit cannot verify a site?</span><Plus size={20} className="faq-icon" aria-hidden="true"/></summary><p>We mark it inconclusive or partial instead of showing wrong fails. Unmeasured checks are excluded from the score.</p></details>
           </div>
         </section>
       </div>
 
       <footer><div className="shell footer-in">
-        <span><b style={{color:"var(--ink)"}}>PitchPack</b> · Free sample is watermarked; paid packs are white-label.</span>
-        <span>Brand &amp; web data by Context.dev · Research by Mindcase · <a href="mailto:pksharmagh4@gmail.com">pksharmagh4@gmail.com</a></span>
+        <span><b style={{color:"var(--ink)"}}>PitchPack</b> · Free sample carries a PitchPack credit.</span>
+        <span>Brand &amp; web data by Context.dev · Research by Mindcase · <a href="mailto:pksharmagh4@gmail.com">pksharmagh4@gmail.com</a> · <a href="/terms">Terms of Service</a> · <a href="/privacy">Privacy Policy</a> · <a href="/refund-policy">Refund Policy</a></span>
       </div></footer>
 
       {showSticky && <button type="button" className="btn stickycta" onClick={()=>{window.scrollTo({top:0,behavior:"smooth"});setTimeout(()=>domainRef.current?.focus({preventScroll:true}),450);}}>Get my free sample proposal<ArrowRight size={18} aria-hidden="true"/></button>}

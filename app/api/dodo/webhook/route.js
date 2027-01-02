@@ -2,7 +2,9 @@ import { dodoClient } from "../../../../lib/dodo.mjs";
 export async function POST(req) {
   const client = dodoClient();
   if (!client || !process.env.DODO_PAYMENTS_WEBHOOK_KEY) return Response.json({ error: "Not configured" }, { status: 503 });
+  if (Number(req.headers.get("content-length")) > 262144) return Response.json({ error: "Too large" }, { status: 413 });
   const raw = await req.text();
+  if (raw.length > 262144) return Response.json({ error: "Too large" }, { status: 413 });
   let event;
   try {
     event = client.webhooks.unwrap(raw, { headers: {

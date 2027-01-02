@@ -30,7 +30,7 @@ export async function POST(req) {
   } catch (e) {
     console.error("checkout failed", e?.message);
     if (/live payments not enabled/i.test(e?.message || ""))
-      return Response.json({ error: "Checkout is activating with our payment provider — email pksharmagh4@gmail.com to buy today." }, { status: 503 });
+      return Response.json({ error: "Checkout could not be opened right now — email pksharmagh4@gmail.com and we will help you buy at the launch price (Starter $3 / Core $9 until 10 Jan 2027, 11:59 PM IST)." }, { status: 503 });
     return Response.json({ error: "Checkout failed, try again" }, { status: 502 });
   }
 }

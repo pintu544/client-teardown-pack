@@ -1,9 +1,9 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, BadgeCheck, Building2, Camera, Check, Copy, ExternalLink, Gauge, Globe, Link2, LoaderCircle, Lock, Mail, Palette, Plus, Printer, Send, Sparkles, Timer, X } from "lucide-react";
-const LAUNCH_END = new Date("2027-01-03T23:59:00+05:30").getTime();
+const LAUNCH_END = new Date("2027-01-10T23:59:00+05:30").getTime();
 function useCountdown(){const [left,setLeft]=useState(null);useEffect(()=>{const tick=()=>setLeft(Math.max(0,LAUNCH_END-Date.now()));tick();const id=setInterval(tick,1000);return()=>clearInterval(id)},[]);if(left===null)return "…";const d=Math.floor(left/86400000),h=Math.floor(left/3600000)%24,m=Math.floor(left/60000)%60,sec=Math.floor(left/1000)%60;return left===0?"ended":`${d}d ${h}h ${m}m ${sec}s`;}
-function Countdown(){const t=useCountdown();return <span className="countdown"><Timer size={15} strokeWidth={2.2} aria-hidden="true"/>Launch price ends in {t} · 3 Jan, 11:59 PM IST</span>}
+function Countdown(){const t=useCountdown();return <span className="countdown"><Timer size={15} strokeWidth={2.2} aria-hidden="true"/>Launch price ends in {t} · 10 Jan, 11:59 PM IST</span>}
 const mail = (tier, price) => `mailto:pksharmagh4@gmail.com?subject=${encodeURIComponent(`Website Pitch Pack ${tier} $${price}`)}`;
 function safeUrl(v){try{const u=new URL(String(v||"").trim());return u.protocol==="https:"||u.protocol==="http:"?u.href:null;}catch{return null;}}
 function readableOn(hex){const m=/^#?([0-9a-f]{6})$/i.exec(hex||"");if(!m)return "#fff";const n=parseInt(m[1],16),r=(n>>16)&255,g=(n>>8)&255,b=n&255;const lum=(0.2126*r+0.7152*g+0.0722*b)/255;return lum>0.62?"#1b1813":"#fff";}
@@ -32,6 +32,13 @@ export default function Home() {
     io.observe(el); return () => io.disconnect();
   }, []);
   useEffect(() => { document.body.classList.toggle("has-sticky", showSticky); }, [showSticky]);
+  // Back from Dodo checkout restores this page from bfcache with the button
+  // still disabled; reset it whenever the page is shown again.
+  useEffect(() => {
+    const reset = () => setBuying("");
+    window.addEventListener("pageshow", reset);
+    return () => window.removeEventListener("pageshow", reset);
+  }, []);
   async function buy(plan) {
     setBuying(plan); setBuyErr("");
     try {
@@ -228,7 +235,7 @@ export default function Home() {
 
         <section className="section" id="pricing">
           <h2>One pack. No subscription.</h2>
-          <p className="lede">Launch pricing while PitchPack is new — it increases after 3 Jan 2027, 11:59 PM IST.</p>
+          <p className="lede">Launch pricing while PitchPack is new — it increases after 10 Jan 2027, 11:59 PM IST.</p>
           <p className="pricing-count"><Countdown/></p>
           <div className="tiers">
             {tiers.map(t => (
@@ -244,7 +251,7 @@ export default function Home() {
               </div>))}
           </div>
           {buyErr && <p className="err" role="alert">{buyErr}</p>}
-          <p className="dodo-note">Checkout by Dodo Payments (cards + UPI). Activation by email after payment confirms, normally within 24 hours.</p>
+          <p className="dodo-note">Checkout by Dodo Payments (cards + UPI) is live. Launch prices — Starter $3 / Core $9 — run until 10 Jan 2027, 11:59 PM IST. Activation by email after payment confirms, normally within 24 hours. Questions: <a href="mailto:pksharmagh4@gmail.com">pksharmagh4@gmail.com</a>.</p>
         </section>
 
         <section className="section" id="faq">
@@ -253,9 +260,10 @@ export default function Home() {
             <details><summary><span>Is the sample really free?</span><Plus size={20} className="faq-icon" aria-hidden="true"/></summary><p>Yes — free sample, no login, no card. It carries a small PitchPack credit; your studio name and contact appear on the proposal.</p></details>
             <details><summary><span>What do I send my prospect?</span><Plus size={20} className="faq-icon" aria-hidden="true"/></summary><p>A proposal page link or PDF under your studio name, with their brand, three evidence-backed fixes and a suggested headline and CTA.</p></details>
             <details><summary><span>Is it a subscription?</span><Plus size={20} className="faq-icon" aria-hidden="true"/></summary><p>No. One pack, use proposals when you need them.</p></details>
-            <details><summary><span>How do paid packs activate?</span><Plus size={20} className="faq-icon" aria-hidden="true"/></summary><p>By email after Dodo Payments confirms payment, normally within 24 hours. Check spam; if missing, email pksharmagh4@gmail.com.</p></details>
+            <details><summary><span>How do paid packs activate?</span><Plus size={20} className="faq-icon" aria-hidden="true"/></summary><p>By email after Dodo Payments confirms payment, normally within 24 hours. Checkout is live — launch prices Starter $3 / Core $9 run until 10 Jan 2027, 11:59 PM IST. Check spam; if missing or checkout fails, email pksharmagh4@gmail.com and we will help you buy at the launch price.</p></details>
             <details><summary><span>Do you send it for me?</span><Plus size={20} className="faq-icon" aria-hidden="true"/></summary><p>No — you send from your own inbox or DM, so replies come to you. We give you the link, PDF and opener copy.</p></details>
             <details><summary><span>What if the audit cannot verify a site?</span><Plus size={20} className="faq-icon" aria-hidden="true"/></summary><p>We mark it inconclusive or partial instead of showing wrong fails. Unmeasured checks are excluded from the score.</p></details>
+
           </div>
         </section>
       </div>
@@ -263,6 +271,7 @@ export default function Home() {
       <footer><div className="shell footer-in">
         <span><b style={{color:"var(--ink)"}}>PitchPack</b> · Free sample carries a PitchPack credit.</span>
         <span>Brand &amp; web data by Context.dev · Research by Mindcase · <a href="mailto:pksharmagh4@gmail.com">pksharmagh4@gmail.com</a> · <a href="/terms">Terms of Service</a> · <a href="/privacy">Privacy Policy</a> · <a href="/refund-policy">Refund Policy</a></span>
+
       </div></footer>
 
       {showSticky && <button type="button" className="btn stickycta" onClick={()=>{window.scrollTo({top:0,behavior:"smooth"});setTimeout(()=>domainRef.current?.focus({preventScroll:true}),450);}}>Get my free sample proposal<ArrowRight size={18} aria-hidden="true"/></button>}
